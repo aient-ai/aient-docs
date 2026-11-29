@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-This page indexes the customer CLI commands through Aient CLI 0.12.6. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+This page indexes the current customer CLI surface, as of Aient CLI 0.12.9. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
 
 ## Authentication
 
@@ -83,6 +83,16 @@ See [Agent worktree reads](/ai-tools/cli/executions-and-files#agent-worktree-rea
 | `aient agent worktree sync THREAD LOCAL_WORKSPACE --repository OWNER/REPO --path FILE --json` | Send selected existing files to an Agent's current primary checkout on a compatible runtime and ask it to reread them. |
 
 Available from Aient CLI 0.11.27. Use a customer OAuth profile and repeat `--path` for each file. See [Agent checkout sync](/ai-tools/cli#sync-selected-files-into-an-agent-checkout) for file limits, overwrite behaviour, and notification recovery.
+
+## Source-map upload keys
+
+| Command | Purpose |
+| --- | --- |
+| `aient sourcemaps keys create --name NAME --out FILE` | Create an upload key for `@aient/sourcemaps` and write it to a new mode-`0600` file; `--print` prints it instead. |
+| `aient sourcemaps keys list [--include-revoked] [--json]` | List the organisation's source-map upload keys. |
+| `aient sourcemaps keys revoke KEY_ID` | Revoke one upload key. |
+
+Available from Aient CLI 0.12.9.
 
 ## Environment secrets
 
