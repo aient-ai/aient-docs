@@ -161,6 +161,7 @@
               "ai-tools/cli/troubleshooting"
             ]
           },
+          "ai-tools/advisories-mcp",
           "ai-tools/customer-mcp-connections",
           "ai-tools/kubernetes-connections",
           "agentic-x402",

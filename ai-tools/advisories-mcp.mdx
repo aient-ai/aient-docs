@@ -1,0 +1,62 @@
+---
+title: "Aient Security Advisories"
+description: "Connect an MCP client to look up public CVEs and software dependency advisories without signing in."
+---
+
+# Aient Security Advisories
+
+Look up published security advisories for a dependency and version, or retrieve the public records associated with a CVE or advisory ID. The server is read-only and requires no account or API key.
+
+## Connect your client
+
+Add a remote MCP server at `https://aient.ai/mcp/advisories` using Streamable HTTP. Leave authentication unset.
+
+### Codex
+
+```bash
+codex mcp add aient-advisories --url https://aient.ai/mcp/advisories
+```
+
+### Claude Code
+
+```bash
+claude mcp add --transport http aient-advisories https://aient.ai/mcp/advisories
+```
+
+Clients that install from a registry can use the identifier `ai.aient/advisories`. [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/ai.aient%2Fadvisories/versions/latest)
+
+## Look up advisories
+
+### By package or version
+
+Call `list_advisories` with a package URL (`purl`), or with both `ecosystem` and `name`. Pass `version` to check a specific version.
+
+```json
+{
+  "purl": "pkg:npm/lodash",
+  "version": "4.17.20",
+  "limit": 10
+}
+```
+
+Results are ordered by the latest upstream update. For the next page, repeat the same lookup with the returned `nextCursor` as `cursor`. Set `limit` to an integer from 1 to 50.
+
+For version-specific lookups, check `undecided` for advisories whose ranges could not be evaluated and `versionError` for errors evaluating the requested version. When `truncated` is true, the lookup reached its search bound. An empty result only means the lookup found no matching records.
+
+### By advisory ID
+
+Call `get_advisory` with an `id`, such as a CVE or GHSA identifier. The tool returns the published records for the ID and its aliases, with upstream sources and affected and fixed versions when available. `truncated` indicates that the alias group exceeded the lookup limit.
+
+```json
+{
+  "id": "CVE-2025-13465"
+}
+```
+
+## Data sources and limits
+
+The public data includes records from OSV, GitHub Security Advisories, NVD and CISA KEV. Each record links to its source and carries its licence. Aient includes only factual fields where source terms restrict republication of advisory text. [Sources and attribution](https://aient.ai/api/v1/advisories/attribution.html)
+
+Public MCP and REST lookups share a limit of 60 requests per minute per client IP. If a request returns HTTP `429`, wait for the interval in `Retry-After` before retrying.
+
+Use the REST API for direct HTTP lookups or the Atom feed to track changes. [REST example](https://aient.ai/api/v1/advisories?purl=pkg%3Anpm%2Flodash&limit=1) · [Advisory Atom feed](https://aient.ai/api/v1/advisories/feed.atom)
