@@ -83,6 +83,7 @@
           "aws/firehose",
           "source-maps/upload",
           "source-maps/flutter-debug-artifacts",
+          "pr-e2e",
           "questions"
         ],
         "root": "index"
