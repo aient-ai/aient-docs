@@ -1,0 +1,169 @@
+---
+title: "PR E2E configuration"
+description: "Configure the Aient E2E check, Playwright reports, path selection, and environment secrets with repository YAML."
+---
+
+# PR E2E configuration
+
+The `Aient E2E` GitHub check runs your repository's test commands in an isolated sandbox and attaches the results to the pull request.
+
+<Note>
+Automatic PR E2E dispatch currently runs for Aient's own repository. Adding YAML or enabling the organisation setting does not enroll another repository. [Contact Aient](mailto:hello@aient.ai) to confirm availability before depending on this check. This page documents the configuration accepted by the runner today.
+</Note>
+
+## Before you configure a check
+
+Connect the repository through the Aient GitHub App, with access to its source and checks. In [Settings → Pull Request Config](https://aient.ai/settings/pull-request-config), **End to end tests / Aient E2E → Enable** controls the organisation's opt-in. The setting is off by default and does not expand repository availability.
+
+Keep an existing Playwright suite that starts its application and test dependencies. The repository owns installation, build, server startup, test data, and teardown in its entrypoint. Aient reads the declared JSON reports; a successful command without the required reports does not establish a passing check.
+
+## Supported filenames
+
+Create **`.aient/checks/e2e.yaml`** at the repository root. This is the canonical version 1 check definition.
+
+**`.aient/e2e.yaml`** is still supported as a legacy execution manifest. It has a different shape and no path-selection policy. Keep exactly one declaration: the runner rejects a checkout containing both files. `.yml` variants are not supported.
+
+## A complete example
+
+This example assumes a pnpm Next.js project with `app/`, a committed `pnpm-lock.yaml`, a `build` script, and a Playwright configuration that starts the application. Adapt the input paths and output file marker to your project; every build input must exist in the checked-out revision.
+
+```yaml .aient/checks/e2e.yaml
+version: 1
+name: Aient E2E
+on: [pull_request, check_suite]
+selection:
+  mode: paths
+  defaultProfile: pr-critical
+  skipWhenOnly:
+    - docs/**
+    - README.md
+  alwaysRun:
+    - .aient/**
+    - scripts/aient-e2e.sh
+execution:
+  lanes:
+    - name: browser
+      command: bash scripts/aient-e2e.sh
+      report:
+        format: playwright-json
+        path: test-artifacts/{{runId}}/browser/report.json
+  build:
+    inputs:
+      - app
+      - package.json
+      - pnpm-lock.yaml
+      - playwright.config.ts
+      - scripts/aient-e2e.sh
+    outputs:
+      - .next/BUILD_ID
+  caches:
+    - id: pnpm-store
+      path: pnpm-store
+      kind: directory
+      contentKey: pnpm-lock.yaml
+    - id: playwright-browsers
+      path: playwright
+      kind: directory
+      contentKey: pnpm-lock.yaml
+    - id: next-build
+      path: next-build
+      kind: directory
+      contentKey: build.inputs
+    - id: git-mirror
+      path: git/mirror.git
+      kind: git-bare-mirror
+      contentKey: head
+```
+
+The entrypoint writes the report at the declared path. The runner supplies `E2E_ARTIFACT_RUN_ID` and `E2E_RUN_ID`; it replaces `{{runId}}` when locating artifacts. The token is not shell syntax.
+
+```bash scripts/aient-e2e.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${E2E_ARTIFACT_RUN_ID:?Aient must supply the artifact run ID}"
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+if [ "${E2E_SKIP_BUILD:-0}" != "1" ]; then
+  pnpm run build
+fi
+
+report_dir="test-artifacts/${E2E_ARTIFACT_RUN_ID}/browser"
+mkdir -p "$report_dir"
+PLAYWRIGHT_JSON_OUTPUT_NAME="$report_dir/report.json" \
+  pnpm exec playwright test --reporter=json
+```
+
+Include every source, configuration, dependency, and script path that affects the build in `build.inputs`. The runner fingerprints those committed paths and checks `build.outputs` before offering `E2E_SKIP_BUILD=1`. Your entrypoint decides how to honor that flag. Cache reuse is opportunistic; the command must also succeed on a cold sandbox.
+
+## When a check runs
+
+For an eligible repository, automatic dispatch handles pull requests opened, reopened, or updated with new commits, plus the Aient App's check-suite requests. Closing a PR cancels its outstanding runs. The top-level `on` list must declare both routes; it is not a custom event scheduler. Use GitHub's rerun action on the Aient check to request another attempt. A GitHub Actions workflow rerun does not rerun this App-owned check.
+
+The runner resolves GitHub's PR merge commit and validates its parents against the current PR head. It reads the execution declaration from that resolved tree and tests that composition. If GitHub has confirmed merge conflicts, it can run the immutable PR head for diagnostics; that result is not merge verification. A merge still being computed is waited for with a bounded retry, then asks for a rerun if unavailable.
+
+Path selection uses the declaration already on the reviewed base, not the policy proposed by the PR. A policy change cannot skip itself. A run is skipped only when every changed path matches `skipWhenOnly` and none matches `alwaysRun`. Both old and new names count for renames. Unknown paths, missing or invalid base policy, and incomplete comparisons retain execution. A legacy manifest always retains execution.
+
+Use repository-relative patterns with `*`, `**`, or `?`. Negation, braces, character classes, and extglobs are rejected. A skipped check means no tests or sandbox ran for that attempt; it is not a passing test result.
+
+## YAML fields and limits
+
+The canonical definition rejects unknown keys. Required fields have no implicit defaults.
+
+| Field | Contract |
+| --- | --- |
+| `version` | Required; exactly `1`. The whole declaration is at most 128 KiB. |
+| `name` | Required; exactly `Aient E2E`. |
+| `on` | Required; exactly `pull_request` and `check_suite`, once each. |
+| `selection.mode` | Required; exactly `paths`. |
+| `selection.defaultProfile` | Required; exactly `pr-critical`. |
+| `selection.skipWhenOnly` | Required; 1–100 patterns, at most 256 characters each. |
+| `selection.alwaysRun` | Required; 0–100 patterns, at most 256 characters each. Use `["**"]` to retain execution for every path. |
+| `execution.lanes` | Required; 1–32 lanes in declaration order. |
+| `lanes[].name` | Required, unique; starts with a lowercase letter, followed by lowercase letters, digits, or hyphens; at most 64 characters. |
+| `lanes[].command` | Required nonempty shell command, run with `bash -lc` from the repository root. Identical command strings run once even when several lanes share them. Distinct commands run sequentially; later commands can still collect reports after an earlier failure. |
+| `lanes[].report.format` | Required; exactly `playwright-json`. |
+| `lanes[].report.path` | Required, unique repository-relative path; no absolute path or `..` segment. Exactly one `{{runId}}`, as a complete directory segment with an artifact-root prefix and a file suffix. Give lanes a shared artifact root, such as `test-artifacts/{{runId}}/<lane>/report.json`. |
+| `execution.build.inputs` | Required nonempty array of repository-relative committed paths. Paths are not globs; an unresolved input fails configuration. |
+| `execution.build.outputs` | Required nonempty array of repository-relative output file markers used to check build reuse. |
+| `execution.caches` | Required; includes `pnpm-store`, `playwright-browsers`, `next-build`, and `git-mirror`. IDs and paths must be unique. |
+| `caches[].id` | Required; same name syntax and 64-character limit as lane names. |
+| `caches[].path` | Required relative cache subdirectory; at most two path segments, no `..`. Aient owns the mount root and cache partition identity. |
+| `caches[].contentKey` | Required nonblank string, at most 200 characters. Currently validated as metadata; not an arbitrary cache-invalidation expression. |
+
+### Reserved fields
+
+These optional fields are parsed and checked but do not currently control execution. Omit them unless you need to record intent.
+
+| Field | Accepted value; current behavior |
+| --- | --- |
+| `lanes[].budgetSeconds` | Integer 1–3600; does not impose a lane timeout. The runner's overall suite timeout applies. |
+| `lanes[].workers` | Integer 1–16; does not configure Playwright workers. Configure workers in your test command or Playwright config. |
+| `lanes[].shards` | Integer 1–64; does not create shards. |
+| `lanes[].on` | Nonempty, unique list from `pr`, `nightly`, `manual`; does not schedule or filter lanes. Every declared lane remains required. |
+| `execution.build.command` | Nonblank string; not executed separately. Put the build in the lane entrypoint. |
+| `caches[].kind` | `directory`, `docker-volume`, or `git-bare-mirror`; currently metadata. |
+| `execution.template` | Catalog-style name with the lane-name syntax; currently metadata. Omitting it uses the operator-configured PR E2E template, normally `aient-pr-e2e`. YAML does not define CPU, memory, or provider credentials. |
+
+## Keep secrets outside Git
+
+Add test application credentials in [Settings → Environments](https://aient.ai/settings/environments), select the environment assigned to the run, then open **Secrets**. Have the repository's PR E2E environment assignment confirmed before relying on these values. GitHub Actions secrets are not imported automatically.
+
+Use dedicated test credentials and reference them by environment variable name in your code. Do not put secret values in YAML, commands, committed `.env` files, reports, or logs. Environment secrets are supplied for suite execution; sandbox creation and bootstrap do not receive them. Reserved shell, loader, Docker, and runner-control variables are filtered, so secrets cannot override the harness. Provider keys needed by your tests must be configured on that environment; the runner does not supply Aient's model-provider credentials.
+
+## Migrate from `.aient/e2e.yaml`
+
+The legacy file contains top-level `version`, `lanes`, `build`, `caches`, and optional `template`. To migrate:
+
+1. Create `.aient/checks/e2e.yaml` with the required `version`, `name`, `on`, and `selection` fields shown above.
+2. Move the old `lanes`, `build`, `caches`, and optional `template` unchanged under `execution`. Keep `version: 1` at the new document root, not inside `execution`.
+3. Delete `.aient/e2e.yaml` in the same commit. Check for unsupported extra keys that the stricter canonical schema rejects.
+4. Run the migration PR's check. Its policy change requires execution; any narrower skip policy takes effect after merge.
+
+Renaming the legacy file without changing its shape is invalid. To retain execution for every PR during migration, use `selection.alwaysRun: ["**"]`.
+
+## Read the result
+
+Open the `Aient E2E` check for the current PR head and follow its details link for test results and collected evidence. Older attempts can belong to superseded heads. Fix missing declarations, invalid fields, unresolved build inputs, or missing lane reports before rerunning.
+
+The organisation's shadow setting determines whether an executed outcome is published as `neutral`; shadow mode is enabled by default. Inspect the recorded test outcome before treating a neutral check as evidence for merging. Confirm the effective mode before making this a required branch-protection check.
