@@ -24,8 +24,8 @@ Each connection serves one or more agent uses. A new connection serves all three
 
 | Use | In the app | What it allows |
 | --- | --- | --- |
-| `problem_investigation` | Problem investigations | Aient's investigation of a Problem reads the cluster. |
-| `threads` | Threads and remediation | Agents in Threads and remediations run `kubectl` against the cluster. |
+| `problem_investigation` | Problem investigations | Aient reads the cluster while investigating a Problem. |
+| `threads` | Threads and remediation | Aient runs `kubectl` against the cluster. |
 | `security_findings` | Security findings (Trivy) | Aient reads the cluster's Trivy vulnerability reports and opens security Problems from them. See [Security findings from Trivy](#security-findings-from-trivy). |
 
 To turn a use off, open the connection under **Settings → Environments → Kubernetes** and clear it, or call
@@ -61,9 +61,9 @@ connector removes credential-shaped values from it, such as PEM blocks, known to
 If [Trivy Operator](https://aquasecurity.github.io/trivy-operator/) runs in the cluster, Aient reads its
 VulnerabilityReports through each connection that serves `security_findings`, about once an hour. It records the
 vulnerabilities of the images that are running as security findings, and opens one Problem per image with HIGH or
-CRITICAL vulnerabilities, or any listed in CISA's Known Exploited Vulnerabilities catalog. The Problem remediates like
-any other: Aient's agent finds where the image is pinned or deployed and proposes the update. When an image stops
-running, its findings resolve.
+CRITICAL vulnerabilities, or any listed in CISA's Known Exploited Vulnerabilities catalogue. Your organisation's
+remediation settings decide when Aient starts work on the Problem. Aient finds where the image is pinned or deployed
+and proposes an update for review. A complete scan resolves findings for images that no longer run.
 
 Aient reads with the connection's viewer, so your declared RBAC decides what it can see. The published
 [`aient-viewer.yaml`](/reference/kubernetes-aient-viewer) template covers every read:
