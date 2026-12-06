@@ -1,10 +1,12 @@
 ---
 title: "Priorities and automatic remediation"
-description: "How Aient sets a Problem's priority from its severity, a CISA KEV listing and dependency reach, and how your organisation's automatic remediation level decides which Problems Aient starts fixing on its own."
+description: "Understand Problem priorities and choose when Aient starts a fix, separately for each kind of Problem."
 ---
 
+# Priorities and automatic remediation
+
 Every Problem in Aient has a severity and a priority. They answer different questions, and only priority decides
-when Aient acts.
+whether a Problem meets your automatic remediation threshold.
 
 ## Severity and priority
 
@@ -27,16 +29,19 @@ when Aient acts.
 
 **Errors** take their priority from severity: critical is p0, high p1, medium p2 and low p3.
 
-**Vulnerabilities** start one level lower, because a CVSS score describes what could happen, not what is happening:
+**Vulnerabilities** use the following default rules. They start one level lower, because a CVSS score describes what could happen, not what is happening:
 CRITICAL is p1, HIGH p2, MEDIUM and LOW p3. Then, in this order:
 
 1. **Exploited in the wild.** A vulnerability on CISA's [Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
    (KEV) list moves up one level, to at least p1. A KEV entry with known ransomware use is p0, and so is malware.
 2. **Development-only dependency.** A dependency used only in development, test or build moves down one level.
    Malware is the exception, because install scripts run on developer machines and CI runners.
+3. **No fixed version.** A vulnerability without an available fix moves down one more level, unless it is on the KEV list. Malware remains p0.
 
 Because the steps apply in that order, a KEV-listed development-only dependency ends one level below the same
 finding in a runtime dependency.
+
+The examples below assume a fixed version is available unless stated otherwise.
 
 | Finding | Priority |
 | --- | --- |
@@ -48,8 +53,9 @@ finding in a runtime dependency.
 | HIGH, development-only, on the KEV list | p2 |
 | Known ransomware use on the KEV list, development-only | p1 |
 | Malware, development-only | p0 |
+| HIGH, runtime, no fix and no KEV listing | p3 |
 
-Aient applies this mapping to every organisation.
+A Problem takes its priority from the most urgent finding that qualifies to open it. Its severity can come from a different, more severe finding.
 
 ## Change a Problem's priority
 
@@ -60,30 +66,45 @@ A priority a person sets stays. New evidence does not overwrite it. An agent's c
 replace later; when an agent tries to change a priority a person set, the change is refused and the agent is told to
 ask a member.
 
-The history next to a Problem's severity lists every recorded change to its priority and severity: the old and new
+The history next to a Problem's severity shows the latest recorded changes to its priority and severity: the old and new
 value, what made the change (a person, an agent, triage, Aient's rules, a CISA KEV listing or an advisory revision),
 through which surface, and when.
 
-## Automatic remediation level
+## Automatic remediation thresholds
 
-Your organisation chooses the lowest priority that Aient fixes on its own. Find it under **Settings → Pull Request
-Config → Automatic remediation**. Owners and admins can change it; every member can see it.
+Under **Settings → Pull Request Config → Automatic remediation**, choose a threshold for each kind of Problem:
+code (`dev`), database (`db`), infrastructure (`infra`), dependency, security, and unknown. Each kind defaults to p1.
 
-| Level | What Aient fixes on its own |
+| Threshold | Problems that qualify to start automatically |
 | --- | --- |
-| p0 only | Only the most urgent Problems. Lowest agent cost. |
-| p0 and p1 (default) | Also serious errors and actively exploited vulnerabilities. |
-| p0 to p2 | Also medium errors and high-severity vulnerabilities. Higher agent cost. |
-| Every priority | Every open Problem. Highest agent cost. |
+| `off` | None. A person can still request a fix. |
+| `p0` | p0 only. |
+| `p1` (default) | p0 and p1. |
+| `p2` | p0, p1 and p2. |
+| `p3` | Every priority. |
 
-The setting shows how many open Problems are at each priority, so you can see what a level covers before you save it.
+Members can make a threshold more restrictive or turn it off. Only owners and admins can make it less restrictive.
+Viewers can read the settings. Changes are recorded in the audit log.
 
-- Problems below the level stay open and visible. Any member can still ask for a fix with **Request fix** on the
-  Problem, or with the MCP tool `request_problem_remediation`.
-- The level changes order and cost, not authority. Every fix still goes through your pull request review and merge
-  rules.
-- When several Problems qualify and your organisation is already running its maximum number of fixes in parallel, Aient
-  starts the highest-priority Problem as soon as a slot frees up.
+Problems below their kind's threshold remain visible. Use **Request fix** on a Problem to request remediation
+explicitly. Changing a threshold controls automatic starts; it does not cancel work already running or change
+permission to merge a pull request. Existing authorisation and admission checks still apply.
 
-Agents read and set the level with the MCP tools `get_auto_remediation_threshold` and
-`set_auto_remediation_threshold`. Setting it requires an owner or admin signed in through OAuth.
+### From the CLI
+
+With Aient CLI 0.12.10 or later:
+
+```sh
+aient automation show
+aient automation remediation set off --kind security
+aient automation remediation set p1 --kind dev,db
+```
+
+Without `--kind`, the setting applies to every kind. The write requires the `aient.automation.write` OAuth scope
+and prints the previous and saved values. Use those previous values if you need to restore a setting.
+
+### From an MCP assistant
+
+Read `get_auto_remediation_thresholds`, then use `set_auto_remediation_threshold` with `threshold` and optional
+`problemKinds`. Omitting the kinds changes every kind. Writes require human OAuth with `aient.mcp.write` and the
+same role permissions as Settings. Review and approve the proposed change before asking an assistant to apply it.

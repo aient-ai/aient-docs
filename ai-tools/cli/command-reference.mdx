@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-This page indexes the current customer CLI surface, as of Aient CLI 0.12.9. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+This page indexes the current customer CLI surface, as of Aient CLI 0.12.10. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
 
 ## Authentication
 
@@ -57,6 +57,16 @@ Use `--workspace-commit COMMIT` on `sandbox run` or `sandbox exec --workspace` t
 | `aient agent message THREAD MESSAGE --capability computer-use` | Queue a browser or desktop task with the Agent's existing permissions. Cannot be combined with `--immediate`. |
 
 See [pull request reviews](/ai-tools/cli#pull-request-reviews) and [Agent conversations](/ai-tools/cli#customer-agent-conversations) for scopes, retry behaviour and task limits.
+
+## Automatic remediation
+
+| Command | Purpose |
+| --- | --- |
+| `aient automation show [--json]` | Read automatic remediation thresholds and environment merge settings. |
+| `aient automation remediation set THRESHOLD [--kind KIND]` | Set a threshold from `p0` to `p3`, or `off`, for the selected kinds. Without `--kind`, change every kind. |
+
+Available from Aient CLI 0.12.10. See [priorities and automatic remediation](/remediation/priorities) for defaults,
+permissions and examples.
 
 ## Workspace operations
 
