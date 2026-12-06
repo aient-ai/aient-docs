@@ -1,0 +1,98 @@
+---
+title: "PR E2E configuration"
+description: "Configure a Playwright test command, reports, and secrets for the Aient E2E pull request check."
+---
+
+# PR E2E configuration
+
+The `Aient E2E` GitHub check runs your Playwright tests and attaches results to the pull request.
+
+<Note>
+PR E2E is not generally available. [Contact Aient](mailto:hello@aient.ai) to ask about access.
+</Note>
+
+## Before you start
+
+After access is confirmed, connect your repository through the Aient GitHub App and enable **End to end tests / Aient E2E** in [Pull Request Config](https://aient.ai/settings/pull-request-config).
+
+Use a Playwright suite that starts your application and its test dependencies, prepares test data, and cleans up afterward. Keep these steps in your test command.
+
+## Add the configuration
+
+Create **`.aient/checks/e2e.yaml`** at your repository root. This example assumes a pnpm Next.js project with `app/`, a committed `pnpm-lock.yaml`, a `build` script, and a Playwright configuration that starts the application. Adapt the paths and test command to your project.
+
+```yaml .aient/checks/e2e.yaml
+version: 1
+name: Aient E2E
+on: [pull_request, check_suite]
+selection:
+  mode: paths
+  defaultProfile: pr-critical
+  skipWhenOnly: [docs/**, README.md]
+  alwaysRun: [.aient/**, scripts/aient-e2e.sh]
+execution:
+  lanes:
+    - name: browser
+      command: bash scripts/aient-e2e.sh
+      report:
+        format: playwright-json
+        path: test-artifacts/{{runId}}/browser/report.json
+  build:
+    inputs: [app, package.json, pnpm-lock.yaml, playwright.config.ts, scripts/aient-e2e.sh]
+    outputs: [.next/BUILD_ID]
+  caches:
+    - {id: pnpm-store, path: pnpm-store, contentKey: pnpm-lock.yaml}
+    - {id: playwright-browsers, path: playwright, contentKey: pnpm-lock.yaml}
+    - {id: next-build, path: next-build, contentKey: build.inputs}
+    - {id: git-mirror, path: git/mirror.git, contentKey: head}
+```
+
+Keep the required `version`, `name`, `on`, `mode`, and `defaultProfile` values as shown. Include all four cache entries. Configuration files can be at most 128 KiB.
+
+### Write the test command
+
+Create `scripts/aient-e2e.sh` to install dependencies, build your application, and write a Playwright JSON report:
+
+```bash scripts/aient-e2e.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${E2E_ARTIFACT_RUN_ID:?Aient must supply the artifact run ID}"
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+if [ "${E2E_SKIP_BUILD:-0}" != "1" ]; then
+  pnpm run build
+fi
+
+report_dir="test-artifacts/${E2E_ARTIFACT_RUN_ID}/browser"
+mkdir -p "$report_dir"
+PLAYWRIGHT_JSON_OUTPUT_NAME="$report_dir/report.json" \
+  pnpm exec playwright test --reporter=json
+```
+
+The report path must match the YAML declaration. Aient supplies the run ID through `E2E_ARTIFACT_RUN_ID` and substitutes it for `{{runId}}` when collecting the report. A successful command without its required report does not count as a passing check.
+
+### Choose what to run
+
+| Field | What to configure |
+| --- | --- |
+| `selection.skipWhenOnly` | Skip execution when every changed path matches one of these patterns, such as a documentation-only change. |
+| `selection.alwaysRun` | Run whenever a changed path matches. Use `["**"]` to run for every change. Patterns accept `*`, `**`, and `?`; use repository-relative paths. |
+| `execution.lanes` | Define 1–32 test lanes. Give each a unique lowercase name, a command, and its own JSON report path. |
+| `lanes[].report.path` | Use a repository-relative path with exactly one `{{runId}}` directory, as shown above. Keep reports for all lanes under the same run directory. |
+| `execution.build.inputs` | List every committed source, configuration, dependency, and script path that affects the build. Each path must exist; these are paths, not glob patterns. |
+| `execution.build.outputs` | List the output files that must exist before a build can be reused. Your command can honor `E2E_SKIP_BUILD=1` as shown; it must also work when a fresh build is needed. |
+
+A change to the configuration runs the check. New skip rules take effect after that change is merged. A skipped check means tests did not run.
+
+## Add secrets
+
+In [Settings → Environments](https://aient.ai/settings/environments), open the environment confirmed for your PR E2E runs and select **Secrets**. Add dedicated test credentials there, then reference their environment variable names in your application or tests. GitHub Actions secrets are not imported automatically.
+
+Keep secret values out of YAML, committed `.env` files, commands, reports, and logs.
+
+## Read the results
+
+Open the `Aient E2E` check for the latest pull request commit and follow its details link for test results and collected evidence. If configuration or a required report is missing, fix it before requesting another run.
+
+A `neutral` result is not proof that tests passed. Read the recorded test outcome and confirm the check's reporting mode with Aient before requiring it in branch protection.
