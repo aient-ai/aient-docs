@@ -174,3 +174,21 @@ aient sandbox delete laptop-offload
 ```
 
 Delete retained sandboxes when you are finished. A sandbox lease is not a substitute for explicit cleanup.
+
+If deletion was accepted but confirmation did not finish, observe it with a read-only command:
+
+```sh
+aient --timeout 5m sandbox status laptop-offload --wait-absent
+```
+
+Keep the original profile, endpoint and environment selector. Available from CLI 0.12.7; upgrade to 0.12.9 or later
+for corrected absence detection. An uncertain result does not mean the sandbox was deleted.
+
+From CLI 0.12.10, you can delete the original allocation even if its name has since been reused. Save `allocationId`
+from `sandbox status --json`, then pass that exact ID:
+
+```sh
+aient sandbox delete laptop-offload --allocation-id ALLOCATION_UUID
+```
+
+This targets the original allocation and leaves a replacement with the same name intact.

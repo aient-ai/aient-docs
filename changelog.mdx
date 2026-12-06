@@ -3,6 +3,50 @@ title: Changelog
 description: Weekly Aient release notes covering new features, SDK updates, integrations and fixes.
 ---
 
+<Update label="2026-11-30" description="Week of November 30">
+
+## Updates
+
+**Choose when Aient starts a fix.** Automatic remediation settings now include `off`. Set a separate threshold for code, database, infrastructure, dependency, security and unknown Problems. Members can restrict automatic starts; owners and admins can also allow more. Aient CLI 0.12.10 adds `aient automation show` and `aient automation remediation set`. See [priorities and automatic remediation](/remediation/priorities).
+
+**Read security findings from your clusters.** Kubernetes connections now support the `security_findings` agent use, enabled by default. Where Trivy Operator runs, Aient reads reports about once an hour and opens Problems for running images with qualifying findings. Your remediation settings decide when work starts. See [Trivy setup and connection controls](/ai-tools/kubernetes-connections#security-findings-from-trivy).
+
+**Find where a dependency is used.** Open Software inventory to search connected repositories by package name, package URL or exact version, then follow a result's dependency paths. Unindexed lockfiles remain visible as gaps. See [software inventory](/reference/software-inventory) for the app and MCP workflows.
+
+**Delete the allocation you intended.** Aient CLI 0.12.10 accepts `sandbox delete SANDBOX --allocation-id ALLOCATION_UUID`, using the ID saved from sandbox status. A replacement with the same name is left intact. See [sandbox deletion](/ai-tools/cli/retained-sandboxes#aient-sandbox-delete).
+
+**Recover uncertain workspace uploads.** After a gateway timeout, Aient CLI 0.12.10 checks the existing candidate upload before sending it again. Completed uploads are reused and in-progress uploads are allowed to finish. An absolute `XDG_STATE_HOME` can select the local state directory. See [workspace recovery](/ai-tools/cli/run-and-sync#recover-from-an-interrupted-workspace-sync).
+
+</Update>
+
+<Update label="2026-11-23" description="Week of November 23">
+
+## Updates
+
+**Follow a review through temporary service failures.** Aient CLI 0.12.8 bounds the review request, including sign-in, by `--timeout`. It retries a temporary service failure once with the same request key. If the result remains uncertain, rerun the same command to retrieve the review. See [review commands](/ai-tools/cli/command-reference#reviews-and-agent-tasks).
+
+**Recover workspace sync with a smaller transfer.** When the Git cache fails, Aient CLI 0.12.8 first uploads Git objects and local changes. A full workspace archive remains the fallback for an incompatible server or a failed pack upload. See [workspace recovery](/ai-tools/cli/run-and-sync#recover-from-an-interrupted-workspace-sync).
+
+**Keep your login after a failed local save.** Aient CLI 0.12.9 preserves the existing login when it cannot save a renewed credential, for example because the disk is full or the keychain is locked. Correct the local storage problem, then rerun the command.
+
+**Manage source-map upload keys from the terminal.** Aient CLI 0.12.9 adds `aient sourcemaps keys create`, `list` and `revoke`. Creation writes to a new private file and refuses to overwrite an existing one. See [source-map upload keys](/ai-tools/cli/command-reference#source-map-upload-keys).
+
+**Look up advisories without signing in.** The public [security advisories MCP server](/ai-tools/advisories-mcp) supports package and advisory lookups without an Aient account.
+
+</Update>
+
+<Update label="2026-11-16" description="Week of November 16">
+
+## Updates
+
+**Send telemetry from React Native and Expo.** `@aient/otel-browser` 0.10.0 adds a native entry point for traces, structured logs and JavaScript exceptions on iOS and Android. See the [React Native quickstart](/quickstart/react-native) for Metro requirements, bootstrap configuration and flush limits.
+
+**Keep track of a queued review.** Aient CLI 0.12.7 reports an accepted review request when the server queues it behind other work. Rerun `aient review OWNER/REPO#NUMBER` to follow the review. JSON output distinguishes `accepted` from a completed review.
+
+**Observe sandbox deletion without repeating it.** Aient CLI 0.12.7 adds `sandbox status --wait-absent`. Use it when deletion was accepted but confirmation has not finished, keeping the original profile, endpoint and environment selectors. See [deletion confirmation](/ai-tools/cli/retained-sandboxes#aient-sandbox-delete).
+
+</Update>
+
 <Update label="2026-11-09" description="Week of November 9">
 
 ## Updates
