@@ -60,3 +60,5 @@ The public data includes records from OSV, GitHub Security Advisories, NVD and C
 Public MCP and REST lookups share a limit of 60 requests per minute per client IP. If a request returns HTTP `429`, wait for the interval in `Retry-After` before retrying.
 
 Use the REST API for direct HTTP lookups or the Atom feed to track changes. [REST example](https://aient.ai/api/v1/advisories?purl=pkg%3Anpm%2Flodash&limit=1) · [Advisory Atom feed](https://aient.ai/api/v1/advisories/feed.atom)
+
+To find whether your connected repositories use a package, see [Software inventory](/reference/software-inventory).

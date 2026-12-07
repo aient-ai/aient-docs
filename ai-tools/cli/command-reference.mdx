@@ -56,17 +56,23 @@ Use `--workspace-commit COMMIT` on `sandbox run` or `sandbox exec --workspace` t
 | `aient review OWNER/REPO#NUMBER [--no-wait] [--json]` | Request an independent GitHub review of the current PR head. Requires the connected repository and installed Aient CTO GitHub App. |
 | `aient agent message THREAD MESSAGE --capability computer-use` | Queue a browser or desktop task with the Agent's existing permissions. Cannot be combined with `--immediate`. |
 
+From CLI 0.12.7, a queued request can return `accepted` before the review is complete. Rerun the same command to
+follow it. CLI 0.12.8 bounds the request, including sign-in, by `--timeout` and retries a temporary service failure
+once with the same request key. An uncertain result is not a completed review; rerun the command to retrieve it.
+
 See [pull request reviews](/ai-tools/cli#pull-request-reviews) and [Agent conversations](/ai-tools/cli#customer-agent-conversations) for scopes, retry behaviour and task limits.
 
-## Automatic remediation
+## Automation settings
 
 | Command | Purpose |
 | --- | --- |
 | `aient automation show [--json]` | Read automatic remediation thresholds and environment merge settings. |
 | `aient automation remediation set THRESHOLD [--kind KIND]` | Set a threshold from `p0` to `p3`, or `off`, for the selected kinds. Without `--kind`, change every kind. |
+| `aient automation merges set --environment ENV --delegated on\|off --auto-merge on\|off` | Change whether Aient may merge when asked or merge its own verified fixes. Supply either flag or both; omitted flags keep their values. |
 
 Available from Aient CLI 0.12.10. See [priorities and automatic remediation](/remediation/priorities) for defaults,
-permissions and examples.
+permissions and examples. Merge-setting writes require `aient.automation.write`: members can turn a setting off;
+only owners and admins can turn one on. Existing review and merge requirements still apply.
 
 ## Workspace operations
 

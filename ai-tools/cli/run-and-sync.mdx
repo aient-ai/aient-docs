@@ -277,17 +277,20 @@ The overwrite and recovery limits above also apply here: delivery does not confi
 
 ## Recover from an interrupted workspace sync
 
-From Aient CLI 0.11.31, a failed Git-cache sync can continue through a direct workspace transfer. The CLI reports the fallback on stderr and retains the cache operation until the direct sync succeeds. If both fail, it reports both errors. Cancellation, authorisation failures and a replaced sandbox still stop the operation.
+From Aient CLI 0.12.8, a failed Git-cache sync first falls back to one Git pack per repository plus staged and
+unstaged changes. If that transfer fails, or the server cannot accept it, the CLI sends a full workspace archive.
+The CLI prints the fallback and its reason on stderr. Cancellation, authorisation failures and a replaced sandbox
+still stop the operation.
 
 While the server reports that workspace preparation is busy, the CLI follows its retry hint for up to 15 minutes across preparation, upload, finalisation and activation. No new flag is required. A command starts only after the workspace is active.
 
 Aient CLI 0.11.28 automatically retries supported transient network failures and incomplete responses during workspace transfers. Use the existing `sandbox sync`, workspace-backed `sandbox run`, or `sandbox exec --workspace` command; no new flag is required.
 
-Retries keep the originally captured files and obtain fresh authorisation for the same target and operation. Candidate uploads replay the captured archive. Numbered Git-cache uploads replay only the affected part, so a lost response does not restart the whole pack.
+Retries keep the originally captured files and obtain fresh authorisation for the same target and operation. From CLI 0.12.10, a gateway timeout during a candidate upload triggers a status check before retransmission: the CLI reuses a completed upload and waits for one still being saved. Numbered Git-cache uploads replay only the affected part, so a lost response does not restart the whole pack.
 
 Retries are bounded. Cancellation and authorisation failures stop the transfer. Partially streamed downloads and other mutations are not automatically replayed after an ambiguous failure. Selected-file Agent sync and experimental live sync keep their existing recovery limits.
 
-From Aient CLI 0.11.38, workspace operations in `~/.aient/workspace-operations` are temporary. When a `sync`, `run` or `exec --workspace` operation ends, the CLI removes its local record and captured files.
+Workspace operation records are temporary. From CLI 0.12.10, an absolute, writable `XDG_STATE_HOME` outside the source checkout selects `$XDG_STATE_HOME/aient/workspace-operations`. Use the same setting for `workspace list`, `status` and `discard`. If no absolute `XDG_STATE_HOME` is set and the home journal is unavailable or unwritable, the CLI uses a private per-user temporary state directory. When a `sync`, `run` or `exec --workspace` operation ends, the CLI removes its local record and captured files.
 
 Cleanup can fail or time out; from 0.11.40, that prints a warning without changing the command result. A synced workspace stays synced, and `sandbox run` still runs its command and follows its normal sandbox cleanup policy.
 

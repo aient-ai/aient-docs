@@ -1,0 +1,49 @@
+---
+title: "Software inventory"
+description: "Find packages in connected repositories and trace the dependency paths that bring them into your software."
+---
+
+# Software inventory
+
+Use the inventory to answer which repositories use a package, at which versions, and through which dependencies.
+Aient reads lockfiles on connected repositories' default branches. Results include the indexed commit so you can
+check which revision the answer describes.
+
+## Search in the app
+
+1. Open [Software inventory](https://aient.ai/inventory) in your selected organisation.
+2. Choose an ecosystem and enter a package name, or enter a package URL such as `pkg:npm/react`.
+3. Add an exact version to narrow the results, or leave it empty to find every indexed version.
+4. Open **Dependency paths** on a result to see how that root reaches the package.
+
+Each usage identifies the repository, lockfile, resolved version, root and dependency scope. The root can be a
+workspace importer, module or project directory. A direct dependency is declared by the root; a transitive dependency
+arrives through another package. Narrow by version if the results say some matches were omitted.
+
+## Search from an MCP assistant
+
+Connect to `https://aient.ai/mcp` with `aient.mcp.read`. Ask your assistant to call `find_package_usage`:
+
+```json
+{ "ecosystem": "npm", "name": "react" }
+```
+
+You can supply `version`, or use `purl` instead of ecosystem and name. Supported ecosystems are `npm` (including
+pnpm and Yarn), `Go`, `PyPI`, `crates.io`, `RubyGems` and `Packagist`.
+
+To inspect a dependency chain, call `get_dependency_paths` with the returned `repositoryId` and `lockfile`, the same
+package identity, and optionally the result's `root` and exact `version`. Omit `root` to inspect every root in that
+lockfile. Environment-pinned tokens see only repositories routed to that environment.
+
+## Read gaps as unknown
+
+Check `unindexedLockfiles` before concluding a package is absent. Aient reports unsupported formats, oversized or
+unparseable files, and files it could not read. No match in indexed files does not establish that an unread file is
+clear.
+
+Some lockfiles provide a flat list rather than intermediate dependency edges. For example, `go.mod` describes a
+module build list. The dependency-path response marks these results with `flat: true`.
+
+This inventory covers declared repository dependencies. For vulnerabilities in running container images, use
+[Kubernetes connections and Trivy reports](/ai-tools/kubernetes-connections#security-findings-from-trivy). For public
+advisory information about a package, use [security advisory lookups](/ai-tools/advisories-mcp).
