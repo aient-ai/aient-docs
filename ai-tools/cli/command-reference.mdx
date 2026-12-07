@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-This page indexes the current customer CLI surface, as of Aient CLI 0.12.10. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+This page indexes the current customer CLI surface, as of Aient CLI 0.12.11. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
 
 ## Authentication
 
@@ -36,6 +36,7 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | `aient sandbox exec SANDBOX -- COMMAND...` | Run a supervised command in a retained sandbox. |
 | `aient sandbox shell SANDBOX` | Open a new interactive shell. |
 | `aient sandbox docker bootstrap SANDBOX` | Start a tmpfs-backed Docker daemon through a detached supervised execution. |
+| `aient sandbox session return SANDBOX --agent claude\|codex [--resume]` | [Return a stopped session](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) to a new local checkout and optionally resume it. |
 | `aient sandbox logs SANDBOX` | Read a bounded sandbox runtime log snapshot. |
 | `aient sandbox delete SANDBOX` | Delete a sandbox. |
 
