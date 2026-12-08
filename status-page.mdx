@@ -1,0 +1,51 @@
+---
+title: "Status Page on your own domain"
+description: "Publish customer updates about a Problem on a status page at your own hostname, such as status.example.com."
+---
+
+# Status Page on your own domain
+
+Aient's Status Page turns a private Problem into a customer update you approve, and publishes it on a hostname you own. Your services appear as groups your customers recognise; the Problem itself stays private.
+
+<Note>
+Status Page is an add-on. [Contact Aient](mailto:hello@aient.ai) to ask about access. An organisation owner or admin manages it.
+</Note>
+
+## Map your services
+
+Open **Status Page** in the Aient app. Under **Service groups**, give each group a public name and description, and choose the services it covers. Save the groups before you write the first update.
+
+## Connect your domain
+
+Use a subdomain such as `status.example.com`; a CNAME record cannot be added at the domain apex.
+
+1. In **Domains**, enter the hostname and select **Show the DNS record**.
+2. At your DNS host, add the one CNAME record shown. If your DNS is at Cloudflare, set the record to **DNS only**. Aient shows the record as text to copy.
+3. Select **Connect**. Aient checks the CNAME itself. A new record can take a few minutes to appear; the tab keeps checking.
+4. Aient then requests a certificate for your hostname, usually within a few minutes. Until it is issued, visitors to the hostname see an error page from Cloudflare. Select **Check again** to read the current state.
+
+If the certificate is not issued, the Domains tab shows the reason. A CAA record on your domain must allow SSL.com.
+
+## Publish the first revision
+
+Nothing is public until you approve it.
+
+1. Under **Incidents**, choose the private Problem, write the customer wording and select **Approve for status.example.com**.
+2. In **Domains**, select **Prepare revision**, then **Preview revision** to see the page exactly as visitors will.
+3. Select **Check HTTPS and revision**. Aient loads the page over HTTPS from your hostname and compares it with the revision you previewed.
+4. Confirm the approval, which names your hostname, and select **Make revision public**.
+
+## Publish later updates
+
+Once the page is live, write the next update under **Incidents** and select **Publish to status.example.com**. Aient checks the page over HTTPS before it reports the update as public. If that check does not pass, the previous update stays public and the message says how to finish.
+
+## Turn off public access or detach
+
+- **Turn off public access** keeps your hostname connected; visitors see that no status page is published there.
+- **Detach** removes the hostname from Aient and deletes its certificate. Remove the CNAME record afterwards.
+
+Both ask you to confirm the hostname first. When your Status Page access ends, Aient takes the page down.
+
+## Use the CLI or MCP
+
+Everything in the Domains tab is also available from the [Aient CLI](./ai-tools/cli) with `aient status-page` and from MCP with `get_status_page` and `manage_status_page`. They show the same explanations as the app. Get the approval of a person, naming the hostname, before an agent makes a revision public, publishes, turns off public access or detaches.
