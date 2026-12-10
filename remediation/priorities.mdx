@@ -13,8 +13,7 @@ whether a Problem meets your automatic remediation threshold.
 - **Severity** describes impact: how much the Problem hurts. It follows its source: the advisory's own rating for a
   vulnerability, triage for an error, or a person who sets it. Aient never raises a severity to bring a Problem over
   your automatic remediation level.
-- **Priority**, from p0 to p3, says when to act. p0 is the most urgent. Priority decides whether Aient starts a fix on
-  its own, and in what order.
+- **Priority**, from p0 to p3, says when to act. p0 is the most urgent. Aient uses priority to order work and apply your automatic remediation thresholds.
 
 ## What each priority means
 
@@ -75,7 +74,7 @@ through which surface, and when.
 Under **Settings → Pull Request Config → Automatic remediation**, choose a threshold for each kind of Problem:
 code (`dev`), database (`db`), infrastructure (`infra`), dependency, security, and unknown. Each kind defaults to p1.
 
-| Threshold | Problems that qualify to start automatically |
+| Threshold | Priorities that meet the threshold |
 | --- | --- |
 | `off` | None. A person can still request a fix. |
 | `p0` | p0 only. |
@@ -85,6 +84,8 @@ code (`dev`), database (`db`), infrastructure (`infra`), dependency, security, a
 
 Members can make a threshold more restrictive or turn it off. Only owners and admins can make it less restrictive.
 Viewers can read the settings. Changes are recorded in the audit log.
+
+A security Problem can also start a fix below the threshold. This applies when a finding that qualifies to open the Problem has a fixed version and affects either a runtime dependency recorded in a lockfile or a container image. Set the security threshold to `off` to stop those automatic starts too.
 
 Problems below their kind's threshold remain visible. Use **Request fix** on a Problem to request remediation
 explicitly. Changing a threshold controls automatic starts; it does not cancel work already running or change
@@ -105,6 +106,18 @@ and prints the previous and saved values. Use those previous values if you need 
 
 ### From an MCP assistant
 
-Read `get_auto_remediation_thresholds`, then use `set_auto_remediation_threshold` with `threshold` and optional
-`problemKinds`. Omitting the kinds changes every kind. Writes require human OAuth with `aient.mcp.write` and the
-same role permissions as Settings. Review and approve the proposed change before asking an assistant to apply it.
+Call `list_settings` with `scope: "org"` to find your organisation's settings. To read all remediation thresholds, call
+`get_setting` with the key `org/remediation.autoStartThreshold`. Add a kind to the key to read one threshold,
+for example `org/remediation.autoStartThreshold.security`. The response shows which values you can set.
+
+To turn off automatic security fixes, review these arguments before approving a `set_setting` call:
+
+```json
+{
+  "key": "org/remediation.autoStartThreshold.security",
+  "value": { "type": "enum", "value": "off" }
+}
+```
+
+Using the family key without a kind changes every threshold in one call. Reads require `aient.mcp.read`.
+Writes require human OAuth with `aient.mcp.write` and the same role permissions as Settings.
