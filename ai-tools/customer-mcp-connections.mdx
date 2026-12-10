@@ -21,9 +21,10 @@ see [Start a conversation through MCP](/ai-tools/mcp-conversations).
 
 Your server must expose MCP Streamable HTTP at a public HTTPS URL on port 443. Aient supports:
 
-- no authentication;
-- a bearer token; or
-- one API-key header, such as `X-API-Key`.
+- a public endpoint for servers that work anonymously
+- OAuth with a renewable grant
+- a bearer token
+- one API-key header, such as `X-API-Key`
 
 Private-network addresses, redirects, query strings, URL fragments, URL credentials, arbitrary
 ports, local `stdio` processes, and arbitrary header maps are not supported.
@@ -35,16 +36,30 @@ autonomous read access you intend to approve.
 
 1. Open **Settings → Environments** and choose the environment.
 2. Select **MCP connections**, then **Add MCP connection**.
-3. Enter a stable alias, display name, HTTPS endpoint, and authentication type. New connections are
-   disabled.
-4. If authentication is required, enter the credential. Aient stores it in the organisation vault
-   and never displays it again.
-5. Select **Discover tools**, review the server-derived list, select only the tools you trust for
-   autonomous read use, and confirm the approval.
-6. Enable the connection.
+3. Paste the HTTPS endpoint. With **Detect automatically** selected, Aient checks how the server
+   authenticates and suggests a display name and tool alias. Edit either value if needed.
+4. Select **Create connection** to save a disabled draft.
+5. For OAuth, select **Connect account**, confirm that agents in the named environment can use
+   the account, and approve access at the provider. For bearer or API-key authentication, supply
+   the credential. Aient stores it in the organisation vault.
+6. Select **Discover tools** and approve the tools you trust for autonomous read use. Then select
+   **Enable connection**.
 
-Approval and enablement are separate. A connection becomes ready only when it is enabled, has a
-current approved manifest, and has a valid credential when its authentication type requires one.
+The provider grants account permissions during OAuth consent. Tool approval controls which tools
+agents can use. Both the approval and required credentials must be current for the enabled
+connection to be ready.
+
+### Configure OAuth manually
+
+If the endpoint check needs manual setup, choose **OAuth** under **Authentication** and open
+**Advanced OAuth settings**. Enter the issuer URL and space-separated scopes from the provider's
+MCP setup instructions. If the provider requires pre-registration, register Aient as a public
+client with the callback URL shown in the form, then enter its **Public client ID**. The form
+also shows Aient's client metadata URL for providers that support it.
+
+For automatic setup, Aient uses the scopes advertised for the MCP resource and requests ongoing
+access when the provider advertises support for it. If the resource supplies no scopes, the
+provider supplies the default permissions. Review the provider's consent screen before continuing.
 
 ## What Sparkles receives
 
@@ -65,7 +80,7 @@ retry an ambiguous tool call.
 | --- | --- | --- |
 | `ready` | Enabled with a current approval and required credential | Start a new Sparkles task in this environment. |
 | `disabled` | Configuration may be valid, but agents cannot receive it | Enable after reviewing the current approval. |
-| `credential_missing` | Bearer or API-key auth has no usable credential | Attach or replace the credential. |
+| `credential_missing` | OAuth, bearer, or API-key authentication needs a usable grant or credential | Connect the provider account or attach the credential. |
 | `approval_missing` | No tools have been approved | Discover, select, and approve tools. |
 | `approval_stale` | Endpoint or authentication configuration changed after approval | Discover and approve the current manifest again. |
 
@@ -197,5 +212,5 @@ exposed tool catalog before trying again.
 | Endpoint rejected | Use canonical public HTTPS on port 443 with no query, fragment, redirect, URL credentials, or private address. |
 | `revision_conflict` / HTTP `412` | Get the connection again and repeat the deliberate change using its current revision. |
 | `manifest_changed` | Discover again, review the new manifest, and approve a fresh subset. |
-| `credential_required` or `remote_auth_failed` | Attach or rotate the credential through UI, API/CLI secret-safe ingress, or the MCP browser handoff. |
+| `credential_required` or `remote_auth_failed` | Connect or reconnect the OAuth account. For bearer or API-key authentication, attach or rotate the credential. |
 | Connection enabled but absent from an old task | Start a new task. Existing tasks keep their task-frozen attachment snapshot. |
