@@ -150,6 +150,19 @@ aient sandbox shell laptop-offload
 
 Every invocation opens a new shell. Shell reattachment, history replay, and capability-bearing environment or repository flags are not available, so `shell` cannot address an environment-bound customer sandbox. Use `sandbox exec --environment ...` for authorised non-interactive operations.
 
+## Return a saved Claude Code or Codex session
+
+To bring work back to your laptop, exit the remote agent. If you used a Claude Team, exit each teammate and the parent. Then run the following commands with your sandbox name. For Codex, use `--agent codex` on both commands.
+
+```sh
+aient sandbox session stop native-work --agent claude
+aient sandbox session return native-work --agent claude --resume
+```
+
+The first command confirms the remote session has stopped writing. The second downloads the work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later.
+
+If a handoff reports `decode native return evidence failed` after a CLI upgrade, update to 0.12.11 or later and retry. This fixes a read error for older records that included repository details. The CLI still checks the saved owner and workspace and refuses ambiguous matches.
+
 ## `aient sandbox logs`
 
 Read a bounded recent log snapshot from a sandbox:
