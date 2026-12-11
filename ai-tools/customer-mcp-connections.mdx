@@ -36,30 +36,25 @@ autonomous read access you intend to approve.
 
 1. Open **Settings → Environments** and choose the environment.
 2. Select **MCP connections**, then **Add MCP connection**.
-3. Paste the HTTPS endpoint. With **Detect automatically** selected, Aient checks how the server
-   authenticates and suggests a display name and tool alias. Edit either value if needed.
-4. Select **Create connection** to save a disabled draft.
-5. For OAuth, select **Connect account**, confirm that agents in the named environment can use
-   the account, and approve access at the provider. For bearer or API-key authentication, supply
-   the credential. Aient stores it in the organisation vault.
-6. Select **Discover tools** and approve the tools you trust for autonomous read use. Then select
-   **Enable connection**.
-
-The provider grants account permissions during OAuth consent. Tool approval controls which tools
-agents can use. Both the approval and required credentials must be current for the enabled
-connection to be ready.
+3. Enter the server’s HTTPS endpoint, display name and alias. The alias prefixes the tool names
+   agents see. Under **Authentication**, choose the method your server uses.
+4. For OAuth, follow [Configure OAuth manually](#configure-oauth-manually) if your provider requires
+   registration or specific permissions. For a bearer token or API key, enter the credential in the form.
+5. Select **Create connection**. The connection starts disabled. For OAuth, select **Connect account**,
+   confirm that agents in this environment may use the account, then review the permissions and approve
+   access at the provider.
+6. Select **Discover tools**, choose the tools you trust agents to use for autonomous reads and
+   confirm your selection. Select **Enable connection** to make those tools available to new tasks.
 
 ### Configure OAuth manually
 
-If the endpoint check needs manual setup, choose **OAuth** under **Authentication** and open
-**Advanced OAuth settings**. Enter the issuer URL and space-separated scopes from the provider's
-MCP setup instructions. If the provider requires pre-registration, register Aient as a public
-client with the callback URL shown in the form, then enter its **Public client ID**. The form
-also shows Aient's client metadata URL for providers that support it.
+Choose **OAuth** under **Authentication** and open **Advanced OAuth settings**. Enter any scopes
+your provider requires, separated by spaces. You can leave **OAuth issuer URL** blank when the
+provider advertises its authorisation server.
 
-For automatic setup, Aient uses the scopes advertised for the MCP resource and requests ongoing
-access when the provider advertises support for it. If the resource supplies no scopes, the
-provider supplies the default permissions. Review the provider's consent screen before continuing.
+If the provider requires pre-registration, copy the **OAuth callback URL** from the form and use
+it to register Aient as a public client with the provider. Enter the resulting **Public client ID**
+in Aient. The form also shows the **Client metadata URL** for providers that request it.
 
 ## What Sparkles receives
 
@@ -144,8 +139,8 @@ aient environment mcp credential set
 ```
 
 Every command requires `--environment` with the environment UUID. Use `--json` for structured
-automation. Lists support `--page-size`, `--cursor`, and `--all`. Mutations require `--revision`;
-the CLI generates and reports an idempotency key when you do not provide one.
+automation. Lists support `--page-size`, `--cursor`, and `--all`. When changing an existing connection, pass its
+current `--revision`. The CLI generates an idempotency key for writes if you omit it.
 
 Credentials are accepted only from stdin:
 
@@ -157,11 +152,10 @@ printf '%s' "${CUSTOMER_MCP_TOKEN}" | \
     --stdin
 ```
 
-<Warning>
-  The customer MCP command family was merged after Aient CLI `0.10.2` and will be included in the
-  next CLI release. If `aient environment mcp --help` is unavailable, use the UI, public API, or
-  Aient MCP management tools until you upgrade.
-</Warning>
+To create an OAuth connection from the CLI, use `aient environment mcp create` with
+`--auth oauth`. Supply `--oauth-scope` once per required permission. If your provider requires
+them, pass `--oauth-issuer` and `--oauth-client-id`. Open the saved connection in Settings and
+select **Connect account** to complete consent.
 
 An OAuth profile created before the MCP scopes were introduced must run `aient auth login` again.
 The CLI calls the public REST API; it does not send these commands through Aient's inbound MCP
