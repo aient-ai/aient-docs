@@ -15,6 +15,7 @@ Mintlify exposes documentation content as Markdown for agents, hosts `llms.txt`,
 - Use the [Aient CLI](./ai-tools/cli) to run a local workspace in an isolated Aient sandbox.
 - Use [Agentic x402 onboarding](./agentic-x402) when an autonomous agent needs to discover Aient, pay with x402, and request remediation through wallet-backed routes.
 - Use [Agent-assisted setup](./agent-commerce) when an assistant helps prepare setup for a human or team.
+- Browse [software inventory](/reference/software-inventory#search-from-an-mcp-assistant) to see which package versions your connected repositories declare.
 - Use [Kubernetes connections](./ai-tools/kubernetes-connections) to let Threads read one of your clusters with `kubectl`, read-only, through a connector you install.
 
 ## Discover the MCP server
@@ -24,6 +25,15 @@ Aient's hosted MCP server is listed in the official MCP Registry as `ai.aient/mc
 Use registry metadata when your assistant supports registry-based installation. Otherwise, configure the remote MCP URL directly. Request read scope for context lookup, and request write scope only when the assistant needs to report onboarding progress, retry setup steps, or control remediation workflows.
 
 For public CVE and dependency lookups without signing in, connect to [Aient Security Advisories](./ai-tools/advisories-mcp).
+
+## Review two problems that look alike
+
+When two problems report the same symptom, use `get_problem_grouping_review` with `aient.mcp.read` to see why Aient suggested a duplicate. Pass the first reference as `problemId` and the second as `otherProblemId`. Both problems must be in the same environment. The response includes current suggestions, the history of links and unlinks, and any **Different causes** decision for the pair.
+
+After reviewing the evidence, sign in with your own OAuth account and grant `aient.mcp.write` to record a decision.
+
+- **Different causes.** Call `record_problem_pair_feedback` with `action: "different_causes"`, `confirmed: true`, your reason and a new `requestId`. Include both problem references and copy `source.versions` and `manualTarget.versions` into `expectedVersions.source` and `expectedVersions.target`. Both problems keep their evidence and work. To withdraw the decision, review the pair again, use `withdraw_difference` with a new request ID, and copy `pairFeedback.auditId` into `withdrawAuditId`.
+- **Same cause.** To accept a suggestion, read both problems with `get_problem` and ask your assistant to call `mark_duplicate` with the suggested target as the canonical problem. Pass the reviewed `id` and `contentHash` in `proposal`, along with the two observed problem versions, your reason and a new request ID. If linking would cancel work on the source problem, review that work and explicitly approve its cancellation first. If the suggestion has changed, read it again before confirming.
 
 ## Reopen a resolved problem
 

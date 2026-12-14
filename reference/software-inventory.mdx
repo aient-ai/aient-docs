@@ -31,6 +31,12 @@ Connect to `https://aient.ai/mcp` with `aient.mcp.read`. Ask your assistant to c
 You can supply `version`, or use `purl` instead of ecosystem and name. Supported ecosystems are `npm` (including
 pnpm and Yarn), `Go`, `PyPI`, `crates.io`, `RubyGems` and `Packagist`.
 
+To browse packages without choosing a name first, call `list_inventory_packages`. For example, pass
+`{"ecosystem": "npm", "lockfile": "pnpm-lock.yaml"}` to list the versions in matching lockfiles. Add
+`repositoryId` to narrow the results to one repository. Each row gives the package, version, lockfile and
+indexed commit. When the response includes `nextCursor`, pass it as `cursor` with the same filters to read
+the next page.
+
 To inspect a dependency chain, call `get_dependency_paths` with the returned `repositoryId` and `lockfile`, the same
 package identity, and optionally the result's `root` and exact `version`. Omit `root` to inspect every root in that
 lockfile. Environment-pinned tokens see only repositories routed to that environment.
