@@ -210,4 +210,6 @@ Use `:opentelemetry_phoenix` to instrument Phoenix after the exporter is configu
 
 Deploy the instrumented service, make one request that reaches the application, then check Aient's telemetry view for the service name. The trace should show the `service.version`, deployed commit SHA, branch, and environment you set above.
 
-If no traces arrive, first confirm that the process received `AIENT_PUBLISHABLE_KEY` and that the exported header is exactly `Authorization: Bearer <publishableKey>`. Then confirm the exporter uses `https://ingest.aient.ai` over OTLP/HTTP, not gRPC. See [OpenTelemetry endpoints](../reference/otlp-endpoints) for the endpoint contract.
+If no traces arrive, check **Telemetry Ingestion** on the [Aient status page](https://status.aient.ai/#services). Select a day with a reported incident to read its update, or subscribe to the [incident RSS feed](https://status.aient.ai/rss.xml).
+
+To check your exporter, confirm that the process received `AIENT_PUBLISHABLE_KEY` and that the exported header is exactly `Authorization: Bearer <publishableKey>`. Then confirm the exporter uses `https://ingest.aient.ai` over OTLP/HTTP, not gRPC. See [OpenTelemetry endpoints](../reference/otlp-endpoints) for the endpoint contract.
