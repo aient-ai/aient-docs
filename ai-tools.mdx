@@ -22,9 +22,26 @@ Mintlify exposes documentation content as Markdown for agents, hosts `llms.txt`,
 
 Aient's hosted MCP server is listed in the official MCP Registry as `ai.aient/mcp` and is reachable at `https://aient.ai/mcp`.
 
-Use registry metadata when your assistant supports registry-based installation. Otherwise, configure the remote MCP URL directly. Request read scope for context lookup, and request write scope only when the assistant needs to report onboarding progress, retry setup steps, or control remediation workflows.
+Use registry metadata when your assistant supports registry-based installation. Otherwise, configure the remote MCP URL directly. Request read scope for lookups. Grant write scope when you want the assistant to make a change, such as reviewing a memory note or reopening a problem.
 
 For public CVE and dependency lookups without signing in, connect to [Aient Security Advisories](./ai-tools/advisories-mcp).
+
+## Review what Aient remembers
+
+Aient uses memory notes to carry guidance into future runs. A note can apply to your whole organisation or to one environment. Aient can use a new note as soon as it is saved, before anyone reviews it.
+
+Open [Memory](https://aient.ai/memory) in the sidebar and look under **To Review** for notes marked **in use, unreviewed**. Members with write access can review each note.
+
+- Select **Keep** if the guidance is still accurate.
+- Edit the text and select **Save Edit** to make the correction current.
+- Select **Reject** to restore the previous approved version. If there is none, future runs omit the note.
+- Select **Archive** to retire the whole note and preserve its history.
+
+A run that has already loaded a note keeps the text it received. Future runs load the current version.
+
+From an MCP assistant, ask “Which memory notes still need review?” The assistant can call `list_agent_memory` with `unreviewed: true` and `aient.mcp.read`. To review one, sign in with your own account and grant `aient.mcp.write`. Use `review_agent_memory` with the returned `versionId` and the action `keep`, `edit`, `reject` or `archive`. For `edit`, include the full replacement text in `content`.
+
+To add guidance yourself, use `propose_agent_memory` with a relative `path` such as `deployments/health-check.md` and the note’s text in `content`. Set `environmentSlug` if the guidance applies to just one environment.
 
 ## Review two problems that look alike
 
