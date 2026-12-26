@@ -129,11 +129,13 @@ aient --timeout 15m sandbox files get \
 
 A file is written to the local path, or inside it when that path is an existing directory. A remote directory's contents fill the local destination. The destination must be absent, empty, or contain the identical tree; repeating an identical download leaves it unchanged. A different non-empty destination is refused, so choose a new path instead of overwriting local work.
 
-Directory downloads need both `aient.sandbox.files` and `aient.sandbox.exec` scopes and a compatible sandbox runtime. Older runtimes may reject directory reads; a CLI upgrade alone does not update an existing sandbox.
+**Viewers** can download individual files with CLI 0.12.13 or later and the `aient.sandbox.files` scope. Earlier versions try to renew the lease first and stop when Aient refuses the renewal.
+
+**Directory downloads** require the member role or higher, both `aient.sandbox.files` and `aient.sandbox.exec` scopes and a compatible sandbox runtime. Upgrading the CLI alone won’t update an existing sandbox.
 
 The CLI verifies the complete stream and unpacks into a temporary sibling before installing the directory. It rejects unsafe archive paths, links that escape the directory, device files, and names that collide on the local filesystem. The limits are 8 GiB unpacked and 250,000 entries. Private workspace state is excluded.
 
-`--timeout` bounds the transfer, so increase it for a large directory. If a download fails, the sandbox remains available within its lease. Correct the reported cause and retry before the lease expires.
+Increase `--timeout` for a large download. If your role prevents lease renewal, the download must finish within the remaining lease. If the lease expires first, the CLI reports an incomplete download and leaves the local destination unchanged. If you need more time, ask someone with permission to [extend the lease](/ai-tools/cli/retained-sandboxes#aient-sandbox-extend) before you start.
 
 ### Download command results
 
