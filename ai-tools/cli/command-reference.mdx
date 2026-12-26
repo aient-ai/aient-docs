@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-This page indexes the current customer CLI surface, as of Aient CLI 0.12.11. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+These examples cover Aient CLI 0.12.12. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
 
 ## Authentication
 
@@ -28,6 +28,7 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | --- | --- |
 | `aient sandbox list` | List visible sandboxes. |
 | `aient sandbox create` | Create a retained sandbox. |
+| `aient sandbox extend SANDBOX --lease-seconds N` | [Extend the lease](/ai-tools/cli/retained-sandboxes#aient-sandbox-extend) and check when it ends. |
 | `aient sandbox status SANDBOX` | Show sandbox state. |
 | `aient sandbox wait SANDBOX` | Wait for readiness. |
 | `aient sandbox sync SANDBOX [LOCAL_WORKSPACE]` | Synchronize exact Git and selected extra-file state. |
@@ -36,11 +37,14 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | `aient sandbox exec SANDBOX -- COMMAND...` | Run a supervised command in a retained sandbox. |
 | `aient sandbox shell SANDBOX` | Open a new interactive shell. |
 | `aient sandbox docker bootstrap SANDBOX` | Start a tmpfs-backed Docker daemon through a detached supervised execution. |
+| `aient teleport NAME --agent claude\|codex [--sync]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. |
+| `aient sandbox session watch SANDBOX --agent claude\|codex --status` | Check whether the CLI is tracking sign-in changes in the background. |
+| `aient sandbox session stop SANDBOX --agent claude\|codex` | Stop the session before bringing saved work back. |
 | `aient sandbox session return SANDBOX --agent claude\|codex [--resume]` | [Return a stopped session](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) to a new local checkout and optionally resume it. |
 | `aient sandbox logs SANDBOX` | Read a bounded sandbox runtime log snapshot. |
 | `aient sandbox delete SANDBOX` | Delete a sandbox. |
 
-Use `--preserve-node-modules` on `sandbox sync` or `sandbox exec --workspace` to [keep existing pnpm dependencies](/ai-tools/cli/run-and-sync#keep-installed-pnpm-dependencies).
+Workspace sync now [includes initialised submodules by default](/ai-tools/cli/run-and-sync#selected-nested-repositories). Use `--preserve-node-modules` on `sandbox sync` or `sandbox exec --workspace` to [keep existing pnpm dependencies](/ai-tools/cli/run-and-sync#keep-installed-pnpm-dependencies).
 
 See [Run and synchronise workspaces](/ai-tools/cli/run-and-sync) and [Retained sandbox lifecycle](/ai-tools/cli/retained-sandboxes).
 

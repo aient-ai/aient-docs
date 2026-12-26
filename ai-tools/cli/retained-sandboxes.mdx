@@ -69,6 +69,20 @@ The default Git transport bootstrap uses only hosts selected by the current repo
 
 For customer work that needs an environment's authorised development capabilities, prefer `sandbox run --environment ... --keep` or supply `--environment` on later `exec` and execution-observation operations.
 
+## `aient sandbox extend`
+
+From CLI 0.12.12, `sandbox create` and `sandbox run --keep` print the lease end in UTC. If you see `Lease ends at about`, the CLI has estimated the time. Aient deletes the sandbox when the lease expires.
+
+To keep a sandbox for at least two hours from now, request 7,200 seconds.
+
+```sh
+aient sandbox extend laptop-offload --lease-seconds 7200
+```
+
+Check the time Aient returns. A longer lease stays intact. If the sandbox has a hard expiry, Aient can grant less time than you request. If the lease is fixed, the command reports the expiry and leaves it unchanged.
+
+A long-running `sandbox exec` refreshes the lease while the CLI stays attached. With `--detach`, the command runs on the existing lease. Extend it before detaching if you need more time.
+
 ## `aient sandbox status`
 
 Show the current state of a sandbox:
@@ -158,16 +172,44 @@ aient sandbox shell laptop-offload
 
 Every invocation opens a new shell. Shell reattachment, history replay, and capability-bearing environment or repository flags are not available, so `shell` cannot address an environment-bound customer sandbox. Use `sandbox exec --environment ...` for authorised non-interactive operations.
 
-## Return a saved Claude Code or Codex session
+## Move a named session to a sandbox
 
-To bring work back to your laptop, exit the remote agent. If you used a Claude Team, exit each teammate and the parent. Then run the following commands with your sandbox name. For Codex, use `--agent codex` on both commands.
+With CLI 0.12.12 or later, continue a saved Claude Code or Codex conversation in a sandbox. From the project checkout, replace `fix-login` with your session name. Use `--agent codex` for Codex.
 
 ```sh
-aient sandbox session stop native-work --agent claude
-aient sandbox session return native-work --agent claude --resume
+aient teleport fix-login --agent claude --dry-run
 ```
 
-The first command confirms the remote session has stopped writing. The second downloads the work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later.
+Check the session, sandbox name and worktrees in the preview. The handoff includes the saved conversation, tracked changes and new files that Git does not ignore. For a Claude Team, check the selected teammates too.
+
+By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox separately from your files. To sign in to Claude Code separately in the sandbox, add `--sandbox-login` to the first handoff.
+
+```sh
+aient teleport fix-login --agent claude --sync
+```
+
+Aient prepares the sandbox, asks the selected local processes to stop, then transfers the saved work and opens the remote terminal. If a local process cannot stop, resolve any open prompts and try again.
+
+<Note>
+  `--sync` copies file edits and deletions in both directions while connected. Omit it if you want to keep remote edits off your laptop until you return the session.
+</Note>
+
+Press **Ctrl+B**, then **D** to detach. Repeat the handoff command to reconnect. Detaching pauses file sync.
+
+If you use your local sign-in, the CLI can keep it up to date after you detach. Run `aient sandbox session watch fix-login --agent claude --status` to check. On Linux without a systemd user service, keep `aient sandbox session watch fix-login --agent claude` running in a separate terminal.
+
+Return the session before the sandbox expires. The remote command has a separate time limit of eight hours by default.
+
+## Return a saved Claude Code or Codex session
+
+Save your work and exit the remote agent before bringing the session back to your laptop. If you used a Claude Team, exit each teammate and the parent. Then run the following commands with your sandbox name. For Codex, use `--agent codex` on both commands.
+
+```sh
+aient sandbox session stop fix-login --agent claude
+aient sandbox session return fix-login --agent claude --resume
+```
+
+`stop` checks that the remote session has finished writing. `return` downloads the saved work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later.
 
 If a handoff reports `decode native return evidence failed` after a CLI upgrade, update to 0.12.11 or later and retry. This fixes a read error for older records that included repository details. The CLI still checks the saved owner and workspace and refuses ambiguous matches.
 

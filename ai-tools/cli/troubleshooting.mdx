@@ -23,6 +23,12 @@ aient sandbox run --environment development -- pnpm test
 
 This is a policy denial before sandbox creation.
 
+## `insufficient role`
+
+If a sandbox command returns `HTTP 403: insufficient role`, run `aient auth status` to check which account and organisation you selected.
+
+Viewers can list sandboxes, read logs and command output, and download individual files where file access is available. To create, extend or delete a sandbox, run or stop commands, open a shell, change files or share a preview, ask an organisation admin for the member role. Your login also needs the scopes for the command.
+
 ## Profile is not logged in
 
 Example:
@@ -142,6 +148,6 @@ An environment-bound sandbox created with `sandbox run --environment ... --keep`
 - `sandbox shell` cannot reattach and has no history replay.
 - Interactive shells cannot request environment or repository capabilities.
 - Environment-bound customer sandboxes cannot use `files` or `shell`.
-- `files get` downloads a file, not a directory.
+- [Directory downloads](/ai-tools/cli/executions-and-files#aient-sandbox-files-get) require CLI 0.12.6 or later, a compatible sandbox and permission to run commands.
 
 For other failures, rerun with `--verbose`. It prints safe correlation metadata without printing OAuth, environment, or provider credentials.

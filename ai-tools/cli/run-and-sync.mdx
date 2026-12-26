@@ -54,13 +54,17 @@ Collect files or directories after the command with `--download REMOTE=LOCAL`. S
 | `--include GLOB` | Add an untracked or ignored repository-relative file layer. Repeatable. |
 | `--exclude GLOB` | Remove matching paths from the explicit non-Git layer. Without `--include`, selection starts from every ignored and untracked path. Repeatable. |
 | `--remote-dir ABSOLUTE_PATH` | Select a replaceable remote child directory for V1/V2 activation. V3 is fixed at `/workspace/repo` and rejects a custom root; never use the mounted `/workspace` root. |
-| `--submodules gitlinks\|selected` | Choose an explicit submodule policy. `gitlinks` omits all child content; `selected` transfers only repeatable `--submodule` repositories. |
+| `--submodules initialized\|gitlinks\|selected\|reject` | [Choose which submodules to transfer](#selected-nested-repositories). The default for a local workspace is `initialized` from CLI 0.12.12. |
 | `--submodule PATH` | Select one repository-relative Gitlink with `--submodules=selected`. Repeatable; nested selections require every selected ancestor. |
 | `--ssh-known-hosts auto\|none` | Bootstrap repository-scoped public SSH host trust before synchronization and execution. Default `auto`; use `none` to opt out. |
 
 Repository candidates are inferred from sanitised `origin` and `upstream` remotes when possible. Embedded remote credentials are not transmitted or displayed. If exactly one authorised repository matches, Aient binds it automatically. If none match, ordinary offload may continue without GitHub access. Use `--repository` when candidates are ambiguous.
 
 Changing a local remote cannot grant repository access. Every provider operation is re-authorised against the authenticated organisation, active GitHub App installation, and current repository permissions.
+
+### Partial clones
+
+From CLI 0.12.12, you can sync a partial clone if you have all the Git objects for the commit and its history locally. If an object is missing, the CLI stops without fetching it. Fetch the missing objects yourself or use a complete checkout, then retry. Shallow clones remain unsupported.
 
 ### Run a specific commit
 
@@ -87,52 +91,31 @@ If local trust is absent or the sandbox runtime cannot install it, Aient prints 
 
 ### Selected nested repositories
 
-The default workspace policy rejects initialized submodules instead of
-silently transferring or omitting their checked-out bytes. If the command does
-not consume child repository content, use the explicit Gitlink-only policy:
+From CLI 0.12.12, `sandbox run --workspace`, `sandbox exec --workspace` and `sandbox sync` **include initialised submodules by default**, even nested ones. The CLI names each uninitialised submodule and leaves it as a Gitlink, the commit reference recorded by its parent repository.
+
+To limit what leaves your checkout, set `--submodules` before your first sync.
+
+| Policy | What the sandbox receives |
+| --- | --- |
+| `initialized` | All initialised submodules from your local checkout. |
+| `gitlinks` | Only the commit references, without any submodule files. |
+| `selected` | Only the submodules you name with `--submodule PATH`. |
+| `reject` | The CLI stops if it finds an initialised submodule. |
+
+For example, to run tests with just the shared library, use its path from the repository root. For a nested library, repeat `--submodule` for each parent submodule too.
 
 ```sh
 aient sandbox run --environment development \
-  --submodules=gitlinks -- pnpm test
+  --submodules selected --submodule packages/shared -- pnpm test
 ```
 
-If the command consumes a nested repository, select only that dependency:
+To leave submodule files out of every sync in this project, add `submodules: gitlinks` to `.aient/config.yaml`. The project also accepts `initialized` or `reject`. An explicit flag overrides the project setting. Use `selected` on the command line.
 
-```sh
-aient sandbox run --environment development \
-  --submodules=selected \
-  --submodule apps/aient-docs \
-  -- pnpm --filter aient-app build
-```
+Before you sync, check that each selected submodule is at the commit recorded in its parent's index and has no untracked files. Only `sandbox run` through the workspace Git cache can carry staged or unstaged edits to tracked submodule files. For `sandbox sync`, `sandbox exec --workspace`, direct uploads and `gitlinks`, use clean submodules.
 
-The same flags work with `sandbox sync`:
+Selected submodules require the default remote directory, `/workspace/repo`. A workspace can include up to 64 selected repositories and 512 Gitlinks. If you see `workspace_layout_selected_submodules_unavailable`, use a new sandbox that supports selected submodules.
 
-```sh
-aient sandbox sync laptop-offload . \
-  --submodules=selected \
-  --submodule apps/aient-docs
-```
-
-Selected mode publishes one atomic `/workspace/repo` containing the exact root
-Git state and only the explicitly selected child snapshots. Every unselected
-Gitlink remains an empty ordinary boundary, even when its local checkout is
-initialized or dirty; those bytes are not transferred, preserved, or treated
-as implicit input.
-
-Each selected child must be an ordinary initialized repository, clean and at
-the exact final parent-index Gitlink OID, with complete local history and no
-replacement refs. To select a nested descendant, repeat `--submodule` for the
-complete ancestor closure, using canonical paths from the top-level repository.
-Aient does not recursively discover descendants. The first selected protocol
-generation accepts at most 64 selected repositories and 512 Gitlink boundaries
-across the selected tree.
-
-`--submodule` without `--submodules=selected`, selected mode without a path,
-unsafe or duplicate paths, incomplete ancestry, and a custom remote root all
-fail before publication. Selected mode is fixed to `/workspace/repo`. A
-retained sandbox whose reader predates selected-submodule support returns
-`workspace_layout_selected_submodules_unavailable`; recreate or upgrade it
-rather than retrying with a broader transfer policy.
+[Running a specific commit](#run-a-specific-commit) uses the references in that commit. [Moving a saved session](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) keeps only commit references unless you set a submodule policy.
 
 ### Command and lifecycle flags
 
