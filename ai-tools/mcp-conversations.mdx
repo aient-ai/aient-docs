@@ -5,7 +5,9 @@ description: "Ask Aient a question from your assistant and continue in the same 
 
 # Start a conversation through MCP
 
-Connect your assistant to `https://aient.ai/mcp` with a human OAuth account and approve the `aient.mcp.write` scope. Organisation viewers cannot start a conversation. These tools are available on the OAuth MCP server, not the wallet-backed `/mcp-x402` endpoint.
+Connect your assistant to `https://aient.ai/mcp` with your own OAuth account. The wallet-backed `/mcp-x402` endpoint does not offer these tools.
+
+To start a conversation or reply, you need the member role or higher and the `aient.mcp.write` scope. If you’re a viewer, you can read conversations you have access to, including ones you started before your role changed. Ask an organisation owner or admin for the member role to send messages.
 
 If your client cannot open a browser, [email signup](/ai-tools/mcp-signup) provides read and onboarding access. You still need the separate OAuth write consent described above to send conversation messages.
 

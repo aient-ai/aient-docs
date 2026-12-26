@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-These examples cover Aient CLI 0.12.12. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+These examples cover Aient CLI 0.12.13. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
 
 ## Authentication
 
@@ -27,7 +27,7 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | Command | Purpose |
 | --- | --- |
 | `aient sandbox list` | List visible sandboxes. |
-| `aient sandbox create` | Create a retained sandbox. |
+| `aient sandbox create` | Create a retained sandbox. If the connection drops, [check whether it started](/ai-tools/cli/troubleshooting#sandbox-creation-was-interrupted). |
 | `aient sandbox extend SANDBOX --lease-seconds N` | [Extend the lease](/ai-tools/cli/retained-sandboxes#aient-sandbox-extend) and check when it ends. |
 | `aient sandbox status SANDBOX` | Show sandbox state. |
 | `aient sandbox wait SANDBOX` | Wait for readiness. |
