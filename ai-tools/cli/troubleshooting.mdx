@@ -27,7 +27,7 @@ This is a policy denial before sandbox creation.
 
 If a sandbox command returns `HTTP 403: insufficient role`, run `aient auth status` to check which account and organisation you selected.
 
-Viewers can list sandboxes, read logs and command output, and download individual files where file access is available. To create, extend or delete a sandbox, run or stop commands, open a shell, change files or share a preview, ask an organisation admin for the member role. Your login also needs the scopes for the command.
+Viewers can list sandboxes and read logs and command output. They can also [download individual files](/ai-tools/cli/executions-and-files#aient-sandbox-files-get) with CLI 0.12.13 or later. To create, extend or delete a sandbox, run or stop commands, open a shell, change files or share a preview, ask an organisation admin for the member role. Your login also needs the scopes for the command.
 
 ## Profile is not logged in
 
@@ -45,6 +45,12 @@ aient auth status --profile client-a
 ```
 
 Use `aient auth profiles` to inspect local profile names.
+
+## macOS Keychain access paused
+
+If Aient says it paused access to your saved login, open a terminal on the same Mac. Run the `authorize-keychain` command shown in the message, including the profile name. Choose **Allow** when macOS prompts you. You don’t need to sign in again.
+
+If another Aient command is reading your login, answer any prompt in its terminal, then retry.
 
 ## Project organisation mismatch
 
@@ -74,9 +80,20 @@ aient sandbox run \
 
 Changing `origin` cannot grant access to another organisation's private repository.
 
+## Waiting for sandbox capacity
+
+From CLI 0.12.13, `sandbox create` and `sandbox run` can wait when all servers that meet your organisation’s requirements are busy. While you see `Waiting for sandbox capacity`, the CLI retries automatically with the same name. Press **Ctrl+C** to stop waiting.
+
+## Sandbox creation was interrupted
+
+If the CLI says the sandbox **may have started**, use the command it prints before starting another sandbox.
+
+- `sandbox status` checks whether the sandbox started.
+- `sandbox create --allocation-id …` retries the same request. Keep the allocation ID, name and options. For each `--env`, replace `<value>` with the original value. The CLI prints only the variable names.
+
 ## `sandbox_allocation_terms_conflict`
 
-Aient CLI 0.11.29 reports this HTTP 409 error when a sandbox name already has an allocation with a different size, CPU, memory, or environment. The allocation can belong to a live sandbox or a creation attempt refused in the last few minutes. The failed request creates nothing.
+The CLI reports this HTTP 409 error when a sandbox name already has an allocation with a different size, CPU, memory, or environment. The allocation can belong to a live sandbox or a creation attempt refused in the last few minutes. The failed request creates nothing.
 
 Retry with the original options, choose another `--name`, or [delete the existing sandbox](/ai-tools/cli/retained-sandboxes#aient-sandbox-delete) before recreating it if you no longer need its contents. Repeating the conflicting request unchanged will not resolve the error.
 
