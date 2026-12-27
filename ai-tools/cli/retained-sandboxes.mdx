@@ -202,11 +202,11 @@ Return the session before the sandbox expires. The remote command has a separate
 
 ## Return a saved Claude Code or Codex session
 
-Save your work and exit the remote agent before bringing the session back to your laptop. If you used a Claude Team, exit each teammate and the parent. Then run the following commands with your sandbox name. For Codex, use `--agent codex` on both commands.
+Save your work and exit the remote agent before bringing the session back to your laptop. If you used a Claude Team, exit each teammate and the parent. Then run the following commands with your session name. For Codex, use `--agent codex` on both commands.
 
 ```sh
 aient sandbox session stop fix-login --agent claude
-aient sandbox session return fix-login --agent claude --resume
+aient teleport return fix-login --agent claude --resume
 ```
 
 `stop` checks that the remote session has finished writing. `return` downloads the saved work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later.
