@@ -174,7 +174,7 @@ Git activation atomically replaces the destination directory. `--remote-dir` mus
 
 ### Work that exists only in the sandbox
 
-A sync replaces the project folder in the sandbox. If the sandbox has commits or changed files that your computer lacks, `sandbox sync` and `sandbox exec --workspace` change nothing, list them and exit with an error. Scripts and terminals behave the same. Then choose one:
+From CLI 0.12.17, a sync doesn't discard work without asking. A sync replaces the project folder in the sandbox. If the sandbox has commits or changed files that your computer lacks, `sandbox sync` and `sandbox exec --workspace` change nothing, list them and exit with an error. Scripts and terminals behave the same. Then choose one:
 
 | Flag | Result |
 | --- | --- |
@@ -183,7 +183,7 @@ A sync replaces the project folder in the sandbox. If the sandbox has commits or
 
 Commits made in the sandbox stay there. Push them from the sandbox to keep them.
 
-Files that Git ignores aren't checked. A sync removes them unless you use `--preserve-remote-dir` or `--preserve-node-modules`.
+Files that Git ignores aren't checked. A sync removes them unless you use `--preserve-remote-dir` or `--preserve-node-modules`. The check also doesn't see a commit that no branch, tag or stash holds any more, or work that somebody saves while the sync replaces the folder.
 
 Each computer remembers what it sent last. The first sync after an older CLI or another computer synced the sandbox can stop once and list files that you changed yourself.
 
@@ -191,7 +191,7 @@ If a terminal in the sandbox holds the project folder, the sync says that it wai
 
 ### Re-sync at the same commit
 
-From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. From 0.12.16, a sync stops if the remote workspace has work of its own. Older versions replace it without asking.
+From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. From 0.12.17, a sync stops if the remote workspace has work of its own. Older versions replace it without asking.
 
 ### Keep installed pnpm dependencies
 

@@ -200,6 +200,18 @@ If you use your local sign-in, the CLI can keep it up to date after you detach. 
 
 Return the session before the sandbox expires. The remote command has a separate time limit of eight hours by default.
 
+### Use your own model proxy
+
+If your session already uses a model proxy that you run yourself, CLI 0.12.17 or later can take the proxy along instead of your sign-in:
+
+```sh
+aient teleport fix-login --agent claude --model-proxy --tailscale-tag tag:aient-sandbox --sync
+```
+
+The CLI copies no saved Claude or Codex sign-in. It takes the proxy's `https://` address and key from the agent's own settings. Leave out `--tailscale-tag` if the sandbox can reach the proxy over the internet; with it, the sandbox first joins your Tailscale network under that tag. Every program that runs as the same user in the sandbox can read the key, so use one that you can revoke.
+
+The guide [Teleport with your own model proxy](https://github.com/aient-ai/aient-cli/blob/main/docs/model-proxy.md) has the settings, the Tailscale rule and the checks.
+
 ## Return a saved Claude Code or Codex session
 
 Save your work and exit the remote agent before bringing the session back to your laptop. If you used a Claude Team, exit each teammate and the parent. Then run the following commands with your session name. For Codex, use `--agent codex` on both commands.
@@ -209,7 +221,7 @@ aient sandbox session stop fix-login --agent claude
 aient teleport return fix-login --agent claude --resume
 ```
 
-`stop` checks that the remote session has finished writing. `return` downloads the saved work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later.
+`stop` checks that the remote session has finished writing. `return` downloads the saved work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later. Before CLI 0.12.17, the command was `aient sandbox session return SANDBOX`.
 
 If a handoff reports `decode native return evidence failed` after a CLI upgrade, update to 0.12.11 or later and retry. This fixes a read error for older records that included repository details. The CLI still checks the saved owner and workspace and refuses ambiguous matches.
 

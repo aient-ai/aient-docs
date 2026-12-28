@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-These examples cover Aient CLI 0.12.13. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+These examples cover Aient CLI 0.12.17. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
 
 ## Authentication
 
@@ -37,7 +37,7 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | `aient sandbox exec SANDBOX -- COMMAND...` | Run a supervised command in a retained sandbox. |
 | `aient sandbox shell SANDBOX` | Open a new interactive shell. |
 | `aient sandbox docker bootstrap SANDBOX` | Start a tmpfs-backed Docker daemon through a detached supervised execution. |
-| `aient teleport NAME --agent claude\|codex [--sync]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. |
+| `aient teleport NAME --agent claude\|codex [--sync] [--model-proxy]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. |
 | `aient sandbox session watch SANDBOX --agent claude\|codex --status` | Check whether the CLI is tracking sign-in changes in the background. |
 | `aient sandbox session stop SANDBOX --agent claude\|codex` | Stop the session before bringing saved work back. |
 | `aient teleport return NAME --agent claude\|codex [--resume]` | [Return a stopped session](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) to a new local checkout and optionally resume it. |
