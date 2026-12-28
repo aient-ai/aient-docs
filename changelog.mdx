@@ -3,6 +3,24 @@ title: Changelog
 description: Weekly Aient release notes covering new features, SDK updates, integrations and fixes.
 ---
 
+<Update label="2026-12-28" description="Week of December 28">
+
+## Updates
+
+**Pick up a teammate’s investigation.** By default, members can reply in a [shared Thread](/questions#22-who-can-direct-aient-in-a-shared-thread), answer Aient’s questions and retry or cancel a task. Merge permissions stay the same.
+
+**Stop Aient from merging a pull request.** Tell Aient “Do not merge PR #42” in the linked Thread or on the pull request. Use the actual PR number. You can [withdraw your objection](/questions#23-how-do-i-stop-aient-from-merging-a-pull-request) later. Anyone else’s objection still applies.
+
+**Follow a Claude Code or Codex session in Aient.** From CLI 0.12.14, `aient teleport` prints a link to the session’s Thread. Everyone in your organisation can read the conversation. Check [who can direct the agent](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) before you transfer it.
+
+**Choose which login to use after signing out.** CLI 0.12.14 leaves the default empty when you log out of your default profile. If you have other logins, [choose a profile](/ai-tools/cli/authentication#aient-auth-profiles-default) before running a command that needs one.
+
+**Keep a sandbox running longer.** CLI 0.12.12 adds [`aient sandbox extend`](/ai-tools/cli/retained-sandboxes#aient-sandbox-extend). If a test needs another two hours, run `aient sandbox extend NAME --lease-seconds 7200` and check the new expiry time.
+
+**Recover after a lost connection.** If CLI 0.12.13 can’t confirm whether a sandbox started, it prints a [recovery command](/ai-tools/cli/troubleshooting#sandbox-creation-was-interrupted). Run it before creating another sandbox.
+
+</Update>
+
 <Update label="2026-12-21" description="Week of December 21">
 
 ## Updates
