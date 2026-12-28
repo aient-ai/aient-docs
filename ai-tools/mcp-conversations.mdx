@@ -25,6 +25,12 @@ Keep the returned `threadId`. Include it in later `send_thread_message` calls to
 
 Attachments and immediate delivery require an existing thread. To send a cooperative update to an active task, include `immediate: true` and a stable `requestId`. This does not cancel or replace the task. Reuse that request ID only for an exact retry of the same message.
 
+## Reply in a teammate’s Thread
+
+Use the existing `threadId` to send an update. [Collaborative steering](/questions#22-who-can-direct-aient-in-a-shared-thread) is on by default for shared Threads. Your reply can guide the investigation, but if the fix is on hold, your reply won’t resume it.
+
+You can [stop a merge](/questions#23-how-do-i-stop-aient-from-merging-a-pull-request) through MCP. To withdraw your objection, use the Aient app, Slack, GitHub or the CLI. MCP messages cannot approve a merge or lift a stop.
+
 ## Recover an uncertain result
 
 If an error returns `attemptedThreadId`, creation is unconfirmed. Check that ID with `get_thread`: reuse it if the thread exists, or omit `threadId` to retry creation if it is confirmed absent. If the lookup itself fails, resolve that error before starting another conversation.

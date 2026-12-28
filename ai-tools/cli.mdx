@@ -7,8 +7,6 @@ description: "Authenticate per project, offload a local workspace, and operate i
 
 The `aient` command runs local development work in isolated remote sandboxes. The current release is available as a static binary for macOS and Linux on Intel and Arm.
 
-Current release: `0.12.11`
-
 <CardGroup cols={2}>
   <Card title="Authentication and projects" icon="key" href="/ai-tools/cli/authentication">
     Keep separate customer sessions and bind each checkout to the intended Aient profile.
@@ -26,7 +24,7 @@ Current release: `0.12.11`
 
 ## Install and verify
 
-Download the current release from the [Aient CLI release repository](https://github.com/aient-ai/aient-cli/releases/latest). Follow the repository's [installation and verification guide](https://github.com/aient-ai/aient-cli#install-on-macos-or-linux) before placing the binary on your `PATH`.
+Run `aient version` to check your installation. Download the [latest CLI release](https://github.com/aient-ai/aient-cli/releases/latest) for your system. Follow the repository's [installation and verification guide](https://github.com/aient-ai/aient-cli#install-on-macos-or-linux) before placing the binary on your `PATH`.
 
 Each release includes static archives, SHA-256 checksums, SPDX SBOMs, Sigstore verification bundles, and SLSA provenance. GitHub-generated source archives are documentation only; they are not verified Aient CLI release artifacts.
 
@@ -40,7 +38,7 @@ aient auth status
 
 From a configured project, select the refresh-backed customer OAuth profile explicitly with `aient --profile NAME agent ...`. Ambient project access is sandbox-scoped and intentionally does not grant Agent conversation authority.
 
-Find a reconnectable Agent Thread or attach to one:
+To help a teammate, find their shared Thread with `aient agent list`. Replace `THREAD` in `aient agent message THREAD "The rollback finished at 14:05 UTC."` with its ID. See [who can direct Aient in a shared Thread](/questions#22-who-can-direct-aient-in-a-shared-thread).
 
 ```sh
 aient agent list [--search QUERY] [--status all|active|closed] [--include-archived] [--limit 1-100] [--cursor CURSOR] [--json]
@@ -200,27 +198,7 @@ aient sandbox sync retained-sandbox . \
 
 `--preserve-node-modules` adds every pnpm `node_modules` directory that already exists in the sandbox: the root and each package listed in `pnpm-workspace.yaml`, outside submodules. Installed dependencies then survive a repeated sync, and an unchanged workspace stays a no-op.
 
-For a deliberately incomplete parent-only checkout when submodules are initialized locally:
-
-```sh
-aient sandbox run --environment development \
-  --submodules=gitlinks \
-  -- go test ./...
-```
-
-`--submodules=gitlinks` recursively verifies every initialized child is clean, untracked-free, and checked out at the exact parent-index object before any remote request. It omits child bytes and binds the complete sorted parent-index Gitlink set into manifest-backed activation. This is an incomplete Gitlink-only workspace, not recursive submodule transfer; commands that need child files must initialize them separately.
-
-To transfer only exact nested repositories consumed by the remote command:
-
-```sh
-aient sandbox run --environment development \
-  --submodules=selected --submodule apps/aient-docs \
-  -- pnpm --filter aient-app build
-```
-
-Selected children must be initialized, clean, complete-history repositories at their exact parent-index Gitlink OIDs. Repeat `--submodule` for every selected ancestor; selection never expands recursively. Initialized but unselected children contribute no bytes and remain empty Gitlink boundaries remotely. Selected submodules may be combined with declared parent-repository extras; the server verifies every declared path and atomic exchange before activation. Capability preflight recognizes the exact old helper generation mounted by an already-running sandbox. A reader without exact selected-submodule support rejects the operation rather than weakening the policy.
-
-Default snapshots keep raw uninitialized Gitlink index paths exact without applying explicit-manifest UTF-8, backslash, or entry-count limits. Those snapshots emit no Gitlink manifest. Explicit `--submodules=gitlinks` remains fail-closed and applies the portability rules plus the 512-entry bound before any remote request.
+From CLI 0.12.12, workspace sync includes initialised submodules by default. To leave their files out, use `--submodules=gitlinks`. To include only specific repositories, [choose which submodules to transfer](/ai-tools/cli/run-and-sync#selected-nested-repositories).
 
 ## Experimental selected-file live sync
 
@@ -341,7 +319,7 @@ aient services apply --file service-mappings.json --apply --json
 
 ## Current release boundary
 
-The commands documented in this section are the surface shipped in Aient CLI 0.12.11.
+See the [command reference](/ai-tools/cli/command-reference) for examples and run `aient COMMAND --help` to check your installed version.
 
 - Environment-bound `status`, `wait`, and `logs` resolve the repeated environment selector through the authenticated profile.
 - Exclude-only workspace selection starts from the broad eligible non-Git inventory, keeps Git state authoritative, omits regular macOS AppleDouble `._*` files by default, and applies only caller-supplied exclusions beyond that documented filter.
@@ -371,7 +349,7 @@ The commands documented in this section are the surface shipped in Aient CLI 0.1
 - `aient services list|paths|classify|apply` manages explicit runtime-service repository mappings. Batch apply is dry-run by default and uses the dedicated `services:read` and `services:manage` OAuth scopes.
 - Owner/admin environment-secret writes are encrypted, capability-gated, and write-only from the CLI.
 - Synchronization to `/workspace/repo` negotiates V3 immutable-candidate activation when an exact attested server advertises the closed V3 capability; it retains typed V2 on V2 servers and compatible V1 on older servers. V3 selection rejects unknown, duplicate, mixed, or invalid capability evidence before upload and never falls back after selection.
-- Workspace synchronization publishes complete, self-contained parent-repository Git history. Shallow, promisor, alternate-backed, grafted, or replace-influenced local sources fail before upload; incompatible sandbox helpers fail before probe or mutation instead of selecting a shallow fallback.
+- You can sync a [partial clone](/ai-tools/cli/run-and-sync#partial-clones) if you have all the required Git objects locally. Shallow clones remain unsupported.
 - V2 workspace activation returns success only after the exact activated revision is certified under the same exclusive workspace-operation fence. If the result is lost after commit, the CLI reconciles the same immutable operation within the command and never replays the requested command; a rerun syncs fresh. Separately, genuine cross-writer fence contention can still return typed `workspace_layout_certification_busy`; workspace-backed `sandbox run` retries only that exact pre-dispatch response for up to 10 seconds, honors `Retry-After`, and never replays a user command.
 
 - `aient agent list|status|events|message|respond|cancel|chat` finds or attaches to an existing Agent Thread through the public API. It does not start a new Agent Thread.

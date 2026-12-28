@@ -37,11 +37,15 @@ Aient treats repeated signals as evidence for the same problem when they share t
 
 ## 8. Can Aient fix problems automatically?
 
-Aient can investigate and prepare remediation work, including GitHub pull requests, when the integrations and policies allow it. Treat it as a draft author, not an auto-merge system. Humans keep review and merge authority unless you build a stronger approval workflow around it.
+Aient can investigate a problem and open a fix PR. By default, you review the PR and either merge it yourself or explicitly ask Aient to merge that PR if you have permission.
+
+To check the policy, open **Settings → Environments**, choose the environment and select **Automation**. Turn off **Allow delegated merges** to prevent Aient from merging PRs.
+
+**Automatic agentic merging** is off by default. With delegated merges enabled, an owner or admin can switch it on so Aient can merge its own fix PRs without a separate request for each one. Aient still requires independent review and passing checks. You can [stop a specific merge](#23-how-do-i-stop-aient-from-merging-a-pull-request).
 
 ## 9. Will Aient change production by itself?
 
-No. Aient can open PRs, create issues, send notifications, and call configured workflows, but production changes still depend on your review, CI, deployment, and approval process.
+Your deployment workflow decides what goes live. If merging to your default branch triggers a production deployment, a merge by Aient can trigger it too. Check your deployment approvals before enabling automatic merging.
 
 ## 10. What do I see in Slack?
 
@@ -94,3 +98,19 @@ Yes, provided you choose the right setup path. An autonomous wallet agent can di
 ## 21. How does metered usage appear in Billing Settings?
 
 Billing Settings separates usage recorded for the current period, estimated usage that has not reached an invoice, and provider invoices and payments. Stripe can issue an interim invoice when outstanding metered usage reaches your subscription's threshold; remaining metered usage is billed at the end of the cycle. A remediation is not charged as an individual purchase.
+
+## 22. Who can direct Aient in a shared Thread?
+
+By default, organisation members, admins and owners can reply in a shared Thread, answer Aient’s questions, retry a task or cancel it. For example, if you take over an investigation mid-shift, reply in the same Thread with the result of your latest check.
+
+Viewers can read Threads they have access to, even if they started them, but cannot direct Aient. Only the owner can direct Aient in a private Thread. Helping in a teammate’s Thread gives you no extra permission to accept a fix, approve a merge or run sandbox commands.
+
+An owner or admin can turn off **Collaborative steering** in **Settings → Organisation**. That leaves the Thread owner in control. If the owner leaves the organisation or becomes a viewer, any member can step in. In a Thread without an owner, only the person who started the running task can redirect it. Other messages wait until the task finishes.
+
+## 23. How do I stop Aient from merging a pull request?
+
+If you’re a member, admin or owner, tell Aient “Do not merge PR #42” in the linked Thread or on the GitHub pull request. Use the actual PR number. This stops Aient from merging automatically or on an earlier instruction. It doesn’t block a person from merging on GitHub.
+
+To withdraw your own objection, send a new message such as “I withdraw my objection to merging PR #42” in the Aient app, Slack, GitHub or the CLI. Deleting the original message leaves a saved stop in place. Your withdrawal doesn’t grant approval or remove anyone else’s objection. An earlier approval can still apply.
+
+If the stop remains or you can’t direct Aient in that Thread, ask the Thread owner to review it. An organisation owner or admin with permission to merge that PR can use Aient’s merge button even while a stop is in place. GitHub’s rules, required checks and requests for changes still apply.
