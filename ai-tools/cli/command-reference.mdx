@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-These examples cover Aient CLI 0.12.13. Use `aient COMMAND --help` to confirm the flags supported by your installed version.
+This page covers Aient CLI 0.12.17. Run `aient version` to check your CLI version and `aient COMMAND --help` to see the flags it supports.
 
 ## Authentication
 
@@ -31,16 +31,16 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | `aient sandbox extend SANDBOX --lease-seconds N` | [Extend the lease](/ai-tools/cli/retained-sandboxes#aient-sandbox-extend) and check when it ends. |
 | `aient sandbox status SANDBOX` | Show sandbox state. |
 | `aient sandbox wait SANDBOX` | Wait for readiness. |
-| `aient sandbox sync SANDBOX [LOCAL_WORKSPACE]` | Synchronize exact Git and selected extra-file state. |
+| `aient sandbox sync SANDBOX [LOCAL_WORKSPACE]` | Synchronize exact Git and selected extra-file state. Stops if [work exists only in the sandbox](/ai-tools/cli/run-and-sync#work-that-exists-only-in-the-sandbox). |
 | `aient sandbox sync SANDBOX LOCAL_WORKSPACE --live-stream --remote-dir PATH --live-path FILE` | Watch selected existing files over one shell stream (experimental). Use `--live` for the files API or `--live --live-transport exec` on a compatible runtime. See [live sync](/ai-tools/cli/run-and-sync#experimental-selected-file-live-sync). |
 | `aient sandbox run -- COMMAND...` | Create, run, and clean up a disposable sandbox. |
 | `aient sandbox exec SANDBOX -- COMMAND...` | Run a supervised command in a retained sandbox. |
 | `aient sandbox shell SANDBOX` | Open a new interactive shell. |
 | `aient sandbox docker bootstrap SANDBOX` | Start a tmpfs-backed Docker daemon through a detached supervised execution. |
-| `aient teleport NAME --agent claude\|codex [--sync]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. |
+| `aient teleport NAME --agent claude\|codex [--sync] [--model-proxy]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. |
 | `aient sandbox session watch SANDBOX --agent claude\|codex --status` | Check whether the CLI is tracking sign-in changes in the background. |
 | `aient sandbox session stop SANDBOX --agent claude\|codex` | Stop the session before bringing saved work back. |
-| `aient sandbox session return SANDBOX --agent claude\|codex [--resume]` | [Return a stopped session](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) to a new local checkout and optionally resume it. |
+| `aient teleport return NAME --agent claude\|codex [--resume] [--keep-sandbox]` | [Return a stopped session](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) to a new checkout. Use `--keep-sandbox` to keep the dedicated sandbox after return. |
 | `aient sandbox logs SANDBOX` | Read a bounded sandbox runtime log snapshot. |
 | `aient sandbox delete SANDBOX` | Delete a sandbox. |
 
