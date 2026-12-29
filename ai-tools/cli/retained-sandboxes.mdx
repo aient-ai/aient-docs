@@ -184,9 +184,11 @@ Check the session, sandbox name and worktrees in the preview. The handoff includ
 
 <Warning>
   From CLI 0.12.14, **everyone in your Aient organisation can read the session’s conversations**, including those of teammates and subagents. With [Collaborative steering](/questions#22-who-can-direct-aient-in-a-shared-thread) on, members, admins and owners can also direct the agent. The agent uses your credentials for Git pushes and model calls, whoever sends the message.
+
+  From CLI 0.12.19, Aient also stores the conversation, with tool output, and it stays in the Thread after the session has ended. Aient removes values such as `API_TOKEN=...` first, but a key that is printed by itself is stored.
 </Warning>
 
-By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox separately from your files. To sign in to Claude Code separately in the sandbox, add `--sandbox-login` to the first handoff.
+By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox separately from your files. To sign in separately in the sandbox instead, add `--sandbox-login` to the first handoff; for Codex this needs CLI 0.12.18 or later. If your agent's settings name a model proxy, CLI 0.12.18 or later [uses that proxy](#use-your-own-model-proxy) instead of your sign-in.
 
 ```sh
 aient teleport fix-login --agent claude --sync
@@ -198,6 +200,8 @@ Aient prepares the sandbox, asks the selected local processes to stop, then tran
   `--sync` copies file edits and deletions in both directions while connected. Omit it if you want to keep remote edits off your laptop until you return the session.
 </Note>
 
+From CLI 0.12.19, file sync writes nothing over the agent's screen. If a file changed on both sides, the newer version wins, the status line at the bottom says so, and the CLI keeps the version that it replaced. After you detach, the CLI shows how many files it copied, what went wrong, and the command that lists replaced files. If the connection is lost, the terminal and the sync come back by themselves; press **Ctrl+C** to leave while the session goes on.
+
 Press **Ctrl+B**, then **D** to detach. Repeat the handoff command to reconnect. Detaching pauses file sync.
 
 If you use your local sign-in, the CLI can keep it up to date after you detach. Run `aient sandbox session watch fix-login --agent claude --status` to check. On Linux without a systemd user service, keep `aient sandbox session watch fix-login --agent claude` running in a separate terminal.
@@ -206,7 +210,7 @@ Return the session before the sandbox expires. The remote command has a separate
 
 ### Use your own model proxy
 
-If your session already uses a model proxy that you run yourself, CLI 0.12.17 or later can take the proxy along instead of your sign-in:
+If your session already uses a model proxy that you run yourself, CLI 0.12.17 or later can take the proxy along instead of your sign-in. From CLI 0.12.18, that is the default if the agent's settings name a proxy; add `--model-proxy=false` to take your saved sign-in along instead. For a proxy in your Tailscale network, name a tag:
 
 ```sh
 aient teleport fix-login --agent claude --model-proxy --tailscale-tag tag:aient-sandbox --sync
@@ -214,17 +218,25 @@ aient teleport fix-login --agent claude --model-proxy --tailscale-tag tag:aient-
 
 The CLI copies no saved Claude or Codex sign-in. It takes the proxy's `https://` address and key from the agent's own settings. Leave out `--tailscale-tag` if the sandbox can reach the proxy over the internet; with it, the sandbox first joins your Tailscale network under that tag. Every program that runs as the same user in the sandbox can read the key, so use one that you can revoke.
 
+With a proxy in your Tailscale network, use CLI 0.12.19 or later. In earlier versions, large prompts can take minutes to upload when the sandbox reaches the proxy directly.
+
 The guide [Teleport with your own model proxy](https://github.com/aient-ai/aient-cli/blob/main/docs/model-proxy.md) has the settings, the Tailscale rule and the checks.
 
 ### Follow the session in Aient
 
 Open the Thread link that `aient teleport` prints. You can follow the conversation and send a message while the agent works. Teammates and subagents have their own Threads. To redirect a subagent, write to the agent that started it.
 
+From CLI 0.12.19, the conversation appears in the Thread as it happens. Very large tool output is stored only in part. Of what was said before you moved the session, only the newest part is there. Aient types your message into Claude Code's terminal, as if you had typed it there. It waits while somebody types in that terminal or while Claude asks a question.
+
+### Use Aient's tools in the session
+
+From CLI 0.12.19, the agent in the sandbox has Aient's own MCP server, without a sign-in. It can read Problems, logs and traces, change Problems and start fixes. It may do what you may do in Aient, also while a colleague directs it. Aient records each call and who directed the agent. A session can't write in Threads or change settings.
+
 From CLI 0.12.17, **Stop** in Aient ends the agent’s turn and the shell command that it is running. If a command can’t be ended, the page says that it still runs. Commands that Claude started in the background on purpose continue, and so do running subagents and their commands. To stop those, use the remote terminal: in Claude Code, type `/tasks`, select the command and press **x**.
 
 With a session that you moved with CLI 0.12.14, a running shell command can continue after **Stop**. End it in the remote terminal: `/tasks` in Claude Code, or `/stop` in Codex, which stops all background commands in that session.
 
-If you moved the session with an earlier CLI, return it and move it again to see it in Aient. After your first transfer with 0.12.14, use that version or later for all sessions on that computer. A session that you move with `--model-proxy` needs 0.12.17 or later.
+If you moved the session with an earlier CLI, return it and move it again to see it in Aient. After your first transfer with 0.12.14, use that version or later for all sessions on that computer. A session that you move with `--model-proxy` needs 0.12.17 or later. Sessions that you moved with a version before 0.12.19 keep working as before; return one and move it again to get the stored conversation and Aient's tools.
 
 ## Return a saved Claude Code or Codex session
 

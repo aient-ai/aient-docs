@@ -52,6 +52,8 @@ If Aient says it paused access to your saved login, open a terminal on the same 
 
 If another Aient command is reading your login, answer any prompt in its terminal, then retry.
 
+If macOS already allows the access, no prompt appears. From CLI 0.12.19, the command also tells you when the Keychain entry has no Claude or Codex sign-in in it, for example because you only use a model proxy. Then sign in with `claude auth login` or `codex login`, or [move the session with your proxy](/ai-tools/cli/retained-sandboxes#use-your-own-model-proxy).
+
 ## Project organisation mismatch
 
 The `organisation` in `.aient/config.yaml` is an assertion. If OAuth resolves another organisation, Aient fails before sandbox creation.

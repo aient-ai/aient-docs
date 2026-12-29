@@ -193,6 +193,8 @@ If a terminal in the sandbox holds the project folder, the sync says that it wai
 
 From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. From 0.12.17, a sync stops if the remote workspace has work of its own. Older versions replace it without asking.
 
+From 0.12.19, a sync after a commit in the sandbox no longer uploads your whole Git history again. If an upload stands still for 30 seconds, the CLI says so; it ends the upload when nothing moves for 5 minutes.
+
 ### Keep installed pnpm dependencies
 
 Use `--preserve-node-modules` to keep existing pnpm dependency directories across a sync:
