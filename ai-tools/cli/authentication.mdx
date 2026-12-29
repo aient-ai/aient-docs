@@ -79,6 +79,8 @@ project service installed for that profile. A cleanup failure is reported while
 credential revocation still proceeds. Logging out one profile does not remove
 another organisation's profile.
 
+From CLI 0.12.14, logging out of the default profile clears the default. A new login becomes the default only if it’s your only login.
+
 ## `aient auth profiles`
 
 List locally known named profiles:
@@ -98,6 +100,8 @@ aient auth profiles default client-a
 ```
 
 The default is used only when no explicit access token, explicit profile, environment profile, or project profile selects another context.
+
+If you see `no default Aient profile is set`, run `aient auth profiles` to check which organisation each login belongs to. Pass `--profile NAME` for one command or set a default as shown above. If the CLI can’t select a saved profile, it exits before sending a request, even in a script.
 
 ## Bind a checkout with `.aient/config.yaml`
 
@@ -129,7 +133,7 @@ For each invocation, Aient resolves authentication in this order:
 4. A valid `<git-common-dir>/aient/access-v1.json` belonging to the nearest configured project.
 5. The profile named by the nearest `.aient/config.yaml`.
 6. The user default selected by `auth profiles default`.
-7. Compatibility profile `customer`.
+7. The compatibility profile `customer` only if you have no saved customer profiles.
 
 Conflicting explicit sources fail locally. For example, different values in `--profile` and `AIENT_PROFILE` are rejected instead of silently choosing one. A portable access token and refresh-profile selection are also mutually exclusive for the same invocation.
 
