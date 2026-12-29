@@ -172,9 +172,28 @@ Excludes filter only the explicit non-Git layer and cannot remove tracked Git st
 
 Git activation atomically replaces the destination directory. `--remote-dir` must therefore name a replaceable child on the workspace filesystem, such as `/workspace/repo` or `/workspace/alternate-repo`, never the mounted `/workspace` root itself. Raw upload may target `/workspace` because it does not use Git-directory activation.
 
+### Work that exists only in the sandbox
+
+From CLI 0.12.17, a sync doesn't discard work without asking. A sync replaces the project folder in the sandbox. If the sandbox has commits or changed files that your computer lacks, `sandbox sync` and `sandbox exec --workspace` change nothing, list them and exit with an error. Scripts and terminals behave the same. Then choose one:
+
+| Flag | Result |
+| --- | --- |
+| `--overwrite-local` | Bring the sandbox's files to your computer. Where the two differ, the sandbox wins. Your branches, commits, staged changes, ignored files and new local files stay. The CLI keeps each file it replaces and prints the folder. Only on `sandbox sync`. |
+| `--overwrite-sandbox` | Replace the project folder in the sandbox with your local version. |
+
+Commits made in the sandbox stay there. Push them from the sandbox to keep them.
+
+Files that Git ignores aren't checked. A sync removes them unless you use `--preserve-remote-dir` or `--preserve-node-modules`. The check also doesn't see a commit that no branch, tag or stash holds any more, or work that somebody saves while the sync replaces the folder.
+
+Each computer remembers what it sent last. The first sync after an older CLI or another computer synced the sandbox can stop once and list files that you changed yourself.
+
+If a terminal in the sandbox holds the project folder, the sync says that it waits, for up to 15 minutes. Close the terminal, or press Ctrl-C to stop waiting.
+
 ### Re-sync at the same commit
 
-From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. If the remote workspace has changed, the sync replaces it with the selected local state. If the CLI cannot check for changes, it performs a full sync. Save remote edits you need before synchronising.
+From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. From 0.12.17, a sync stops if the remote workspace has work of its own. Older versions replace it without asking.
+
+From 0.12.19, a sync after a commit in the sandbox no longer uploads your whole Git history again. If an upload stands still for 30 seconds, the CLI says so; it ends the upload when nothing moves for 5 minutes.
 
 ### Keep installed pnpm dependencies
 

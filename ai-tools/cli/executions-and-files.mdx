@@ -111,7 +111,7 @@ aient sandbox files put laptop-offload ./fixtures /workspace/fixtures \
 
 From CLI 0.12.12, Aient checks the size and SHA-256 digest of each transfer before publishing it. If the check fails, retry the upload from the original files. The same check applies to `sandbox run --upload`.
 
-CLI 0.12.14 retries a file upload if the connection drops. Wait for the upload to finish before editing the same file in the sandbox. A retry can overwrite your changes.
+From version 0.12.14, the CLI retries file uploads if the connection drops. Wait for the upload to finish before editing the same file in the sandbox. A retry can overwrite your changes.
 
 Directory excludes support `/`-separated `*`, `**`, and `?` globs. The CLI rejects upload of the active access-token file, including hard links to that file.
 
