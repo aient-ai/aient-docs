@@ -208,7 +208,18 @@ Use `:opentelemetry_phoenix` to instrument Phoenix after the exporter is configu
 
 ## Verify the connection
 
-Deploy the instrumented service, make one request that reaches the application, then check Aient's telemetry view for the service name. The trace should show the `service.version`, deployed commit SHA, branch, and environment you set above.
+Deploy the instrumented service and send one request to it. Note the time so you can find the request in Aient.
+
+1. Select the environment that issued your publishable key. Open **Telemetry → Traces** and choose a time range that includes the request.
+2. Filter by your service name, such as `payments-api`, and open the trace. If you have the trace ID, paste it into the search field and press **Enter**. On a phone, press and hold **Refresh** and choose **Search trace ID**.
+3. Select a span and check **Service**, **Operation** and **Duration**. The service and operation should match the request you sent.
+
+If your service also sends logs with trace IDs, you can follow the same request in both views.
+
+- On a computer, switch to **Logs** with the trace open. Choose **Show all logs** to remove the trace filter.
+- From **Logs**, open an entry with a trace ID and select **Open in trace**.
+
+## If the trace is missing
 
 If no traces arrive, check **Telemetry Ingestion** on the [Aient status page](https://status.aient.ai/#services). Select a day with a reported incident to read its update, or subscribe to the [incident RSS feed](https://status.aient.ai/rss.xml).
 
