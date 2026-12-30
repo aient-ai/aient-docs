@@ -49,7 +49,19 @@ Your deployment workflow decides what goes live. If merging to your default bran
 
 ## 10. What do I see in Slack?
 
-With the Slack integration connected, Aient posts updates in the problem’s Slack thread. Reply there to ask about the investigation or review a fix.
+Aient posts new problems in the channel you choose. Reply in the problem’s thread to ask about the investigation or review a fix.
+
+### Connect a Slack workspace
+
+1. Select **Add to Slack** on the [Slack integration page](https://aient.ai/integrations/slack). Choose the workspace and review the permissions. Your Slack admin may need to approve the installation.
+2. In the same browser, sign in to Aient or create an account. Check the workspace name, then choose the Aient organisation you own or administer. If you have no organisation yet, you can create one here.
+3. Choose where Aient listens and where it posts new problems. You can change both in **Settings → Channels → Slack**. To ask about a problem, mention **@Aient** in a thread in an enabled channel.
+
+If setup expires, select **Start again**. If the workspace already has a connection, review it in Slack settings before reconnecting.
+
+Connecting a workspace is separate from verifying your own Slack account. If your account is linked but unverified, open **Settings → My identities**, select **Verify Slack** and follow the prompts.
+
+### Ask for a video of a fix
 
 For a change you can see, ask for a captioned MP4 in the same thread. For example, “Show the missing status label before the fix, then run the same check after the fix and post the clip here.” Aient can attach the video as a Slack file. The clip shows what the check covered. Follow the problem in Aient for verification after deployment.
 
@@ -77,7 +89,9 @@ Aient webhooks deliver tenant-selectable lifecycle events as CloudEvents structu
 
 ## 16. What do I use the MCP for?
 
-Use the Aient MCP when an AI assistant or coding agent needs live Aient context inside tools such as Cursor or Claude Code. It can read telemetry and problem context, and with onboarding/write scope it can report activation status, submit supported onboarding steps, and retry repository discovery. Keep payment, integration approval, and production-change authority on the normal consent and review surfaces.
+Open **Settings → MCP** to connect your editor to Aient. From your assistant, you can inspect traces, ask Aient about a problem or [stop a teleported agent’s current turn](/ai-tools/mcp-conversations#follow-or-stop-a-teleported-session). With onboarding permissions, you can also check setup progress and retry repository discovery.
+
+To give Aient access to your own tools, an owner or admin can select **MCP connections** next to an environment and [choose which tools Aient can use](/ai-tools/customer-mcp-connections#connect-through-the-ui).
 
 ## 17. How does Aient work with monorepos and many services?
 

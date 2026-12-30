@@ -31,6 +31,18 @@ Use the existing `threadId` to send an update. [Collaborative steering](/questio
 
 You can [stop a merge](/questions#23-how-do-i-stop-aient-from-merging-a-pull-request) through MCP. To withdraw your objection, use the Aient app, Slack, GitHub or the CLI. MCP messages cannot approve a merge or lift a stop.
 
+## Follow or stop a teleported session
+
+Use your own MCP connection for the whole organisation. A connection limited to one environment can’t reach a [teleported Claude Code or Codex session](/ai-tools/cli/retained-sandboxes#follow-the-session-in-aient).
+
+1. Copy the ID after `/threads/` in the link that `aient teleport` prints. Pass it as `threadId` to `get_teleported_agent`. Viewers can read the conversation too.
+2. Read `conversation.items` for recent messages and tool calls. If `conversation.complete` is false, call again with the same `threadId` and pass `conversation.cursor` as `cursor` to catch up.
+3. To stop the current turn, call `stop_teleported_agent` with that `threadId` and a unique `requestId`. You need `aient.mcp.write` and [permission to direct the agent](/questions#22-who-can-direct-aient-in-a-shared-thread). Reuse the same `requestId` only to retry that stop.
+
+If `state` is `queued` or `pending`, check `messages` in `get_teleported_agent` for confirmation. If `commandMayStillRun` is true, [check the command in the remote terminal](/ai-tools/cli/retained-sandboxes#stop-a-command-in-a-teleported-session).
+
+The session stays open for your next message. Subagents and commands that Claude Code started in the background continue running.
+
 ## Recover an uncertain result
 
 If an error returns `attemptedThreadId`, creation is unconfirmed. Check that ID with `get_thread`: reuse it if the thread exists, or omit `threadId` to retry creation if it is confirmed absent. If the lookup itself fails, resolve that error before starting another conversation.
