@@ -183,12 +183,16 @@ aient teleport fix-login --agent claude --dry-run
 Check the session, sandbox name and worktrees in the preview. The handoff includes the saved conversation, tracked changes and new files that Git does not ignore. For a Claude Team, check the selected teammates too.
 
 <Warning>
-  From CLI 0.12.14, **everyone in your Aient organisation can read the session’s conversations**, including those of teammates and subagents. With [Collaborative steering](/questions#22-who-can-direct-aient-in-a-shared-thread) on, members, admins and owners can also direct the agent. The agent uses your credentials for Git pushes and model calls, whoever sends the message.
+  If the session has an Aient Thread (CLI 0.12.14 or later), **everyone in your organisation can read the conversation**, including messages from teammates and subagents. With [Collaborative steering](/questions#22-who-can-direct-aient-in-a-shared-thread) on, members, admins and owners can also direct the agent. The agent uses your credentials for Git pushes and model calls, whoever sends the message.
 
-  From CLI 0.12.19, Aient also stores the conversation, with tool output, and it stays in the Thread after the session has ended. Aient removes values such as `API_TOKEN=...` first, but a key that is printed by itself is stored.
+  From CLI 0.12.19, the conversation and tool output stay in the Thread after the session ends. Aient removes values such as `API_TOKEN=...`, but a key printed on its own can remain visible. Check the conversation for secrets before you transfer it.
 </Warning>
 
-By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox separately from your files. To sign in separately in the sandbox instead, add `--sandbox-login` to the first handoff; for Codex this needs CLI 0.12.18 or later. If your agent's settings name a model proxy, CLI 0.12.18 or later [uses that proxy](#use-your-own-model-proxy) instead of your sign-in.
+Check which Aient login the CLI selects. From CLI 0.12.18, if the project login lacks permission to show the session in Aient, a script can still move it without creating a Thread. To follow the session in Aient, [use your own login](/ai-tools/cli/authentication#choose-a-login-in-a-project-folder) when you first move it. Reconnecting keeps the original login.
+
+By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox separately from your files. If your agent’s settings name a model proxy, CLI 0.12.18 or later [uses that proxy](#use-your-own-model-proxy) instead.
+
+To sign in directly in the sandbox, add `--sandbox-login` to the first handoff. For Codex, use CLI 0.12.18 or later. Open the link in your terminal and enter the code in your browser. Codex renews the login in the sandbox. When you return the session or delete the sandbox, the CLI tries to sign Codex out and tells you if it can’t.
 
 ```sh
 aient teleport fix-login --agent claude --sync
@@ -224,19 +228,35 @@ The guide [Teleport with your own model proxy](https://github.com/aient-ai/aient
 
 ### Follow the session in Aient
 
-Open the Thread link that `aient teleport` prints. You can follow the conversation and send a message while the agent works. Teammates and subagents have their own Threads. To redirect a subagent, write to the agent that started it.
+If `aient teleport` prints a Thread link, open it in Aient. You can follow the conversation and send a message while the agent works. Teammates and subagents have their own Threads. To redirect a subagent, write to the agent that started it.
 
 From CLI 0.12.19, the conversation appears in the Thread as it happens. Very large tool output is stored only in part. Of what was said before you moved the session, only the newest part is there. Aient types your message into Claude Code's terminal, as if you had typed it there. It waits while somebody types in that terminal or while Claude asks a question.
 
 ### Use Aient's tools in the session
 
-From CLI 0.12.19, the agent in the sandbox has Aient's own MCP server, without a sign-in. It can read Problems, logs and traces, change Problems and start fixes. It may do what you may do in Aient, also while a colleague directs it. Aient records each call and who directed the agent. A session can't write in Threads or change settings.
+From CLI 0.12.19, a teleported session with an Aient Thread connects to Aient’s MCP server without a separate sign-in. It can read Problems, logs and traces, update Problems and start fixes. Your permissions apply even when a colleague directs the agent. The session can’t post in Threads or change settings.
+
+### Review a tool call in Gateway
+
+In Aient, select the environment you want to check. Open **Gateway → Live activity** to follow calls as they happen, or **Gateway → Audit explorer** to find an earlier call.
+
+1. Search for the tool or session name. Aient loads the 50 newest calls first. Use **Load older calls** to include earlier calls in searches, filters and counts.
+2. Open a call to see why Aient allowed or denied it. **Session owner** shows whose permissions applied. **Steered by** shows who directed the agent.
+3. Check **Result** before you retry. **Allowed** means the agent had permission to make the call. If the result is **Unknown**, the change may already have taken effect. For example, check the Problem for an existing fix before starting another.
+
+To save the results, choose **Export selection** in **Audit explorer**. The file `gateway-decisions.json` includes all loaded calls that match your search and filters.
+
+### Stop a command in a teleported session
 
 From CLI 0.12.17, **Stop** in Aient ends the agent’s turn and the shell command that it is running. If a command can’t be ended, the page says that it still runs. Commands that Claude started in the background on purpose continue, and so do running subagents and their commands. To stop those, use the remote terminal: in Claude Code, type `/tasks`, select the command and press **x**.
 
 With a session that you moved with CLI 0.12.14, a running shell command can continue after **Stop**. End it in the remote terminal: `/tasks` in Claude Code, or `/stop` in Codex, which stops all background commands in that session.
 
-If you moved the session with an earlier CLI, return it and move it again to see it in Aient. After your first transfer with 0.12.14, use that version or later for all sessions on that computer. A session that you move with `--model-proxy` needs 0.12.17 or later. Sessions that you moved with a version before 0.12.19 keep working as before; return one and move it again to get the stored conversation and Aient's tools.
+### Upgrade an existing session
+
+To get a stored conversation and Aient’s tools for a session you moved with an earlier CLI, [return the session](#return-a-saved-claude-code-or-codex-session) and move it again with CLI 0.12.19 or later. Upgrading the CLI alone leaves running sessions unchanged.
+
+After your first transfer with 0.12.14, use that version or later for all sessions on that computer. A session you move with `--model-proxy` needs 0.12.17 or later.
 
 ## Return a saved Claude Code or Codex session
 

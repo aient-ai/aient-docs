@@ -36,7 +36,7 @@ aient auth status
 
 ## Customer Agent conversations
 
-From a configured project, select the refresh-backed customer OAuth profile explicitly with `aient --profile NAME agent ...`. Ambient project access is sandbox-scoped and intentionally does not grant Agent conversation authority.
+Agent commands need your own login. From version 0.12.18, the CLI selects it for you when you run an Agent command in a project folder at a terminal. In a script or coding agent, use `aient --login own agent list`. To choose a specific login, use `aient --profile NAME agent list`.
 
 To help a teammate, find their shared Thread with `aient agent list`. Replace `THREAD` in `aient agent message THREAD "The rollback finished at 14:05 UTC."` with its ID. See [who can direct Aient in a shared Thread](/questions#22-who-can-direct-aient-in-a-shared-thread).
 
@@ -56,7 +56,11 @@ aient agent execution cancel EXECUTION [--json]
 
 `agent list` accepts an exact Thread ID or title query plus explicit status, archive, page-size, and cursor filters. Its human continuation command preserves the active filters; `--json` emits one versioned page. List, status, and events require `aient.agent.read`; messages, answers, explicit cancellation, and chat mutations require `aient.agent.write`. `status --json` emits one deterministic document. `events --follow --json` emits JSONL and can resume after a durable sequence. Stable Thread, task, message, interaction, operation, sandbox, and execution identifiers preserve the reconnect path after terminal or network loss.
 
-`--immediate` requires one explicit stable operation UUID; an ordinary message may omit it and let the CLI generate one. Reuse an explicit UUID only for an exact retry. Exact text and delivery mode return `duplicate`; changed text or mode returns `operation_conflict`. Immediate delivery never cancels or replaces the active task or changes its tool scope. The receipt reports `steered`, `started`, `queued`, or `duplicate`; incompatible active-task origin or attachment plans fail with `cooperative_steering_scope_mismatch`.
+From CLI 0.12.18, `aient agent message` generates an operation ID even with `--immediate`. If the CLI says it can’t confirm delivery and asks you to retry, repeat the same command on the same computer. It reuses the saved ID so the message arrives only once.
+
+Scripts can supply `--operation-id UUID`. Reuse it only for an exact retry. Aient returns `duplicate` if it already received the message and `operation_conflict` if you change the text or delivery mode.
+
+Immediate delivery keeps the active task and its tool permissions intact. The CLI reports `steered`, `started`, `queued` or `duplicate`. If the active task’s origin or attachment plan prevents steering, the command returns `cooperative_steering_scope_mismatch`.
 
 `--capability computer-use` selects compact browser and Linux desktop accessibility observations, native input and optional screenshots for the task created by this message. It queues behind active work, rejects `--immediate`, and leaves later ordinary messages using Agent defaults. The runtime manages setup, recording and cleanup; existing permissions and sandbox admission still apply. An exact retry must preserve the message, operation ID and capability selection.
 

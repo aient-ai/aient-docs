@@ -123,9 +123,18 @@ The CLI searches from the selected workspace or current directory upward and use
 
 The file is intentionally strict: it accepts only these scalar keys and must not contain credentials. The organisation and repository values are selectors and mismatch checks, never authority.
 
+### Choose a login in a project folder
+
+From CLI 0.12.18, if a command needs permissions the project login lacks, the CLI can switch to your own login at a terminal. It tells you which profile and organisation it selected.
+
+- Use `--login project` to stay within the project’s permissions.
+- Use `--login own` to choose your own login. Scripts and coding agents need to request it explicitly. For example, `aient --login own agent list` lists the Threads you can access.
+
+An explicit access token still takes precedence. To choose between several personal logins for the same organisation, pass `--profile NAME`.
+
 ### Profile resolution order
 
-For each invocation, Aient resolves authentication in this order:
+The CLI checks these sources in order.
 
 1. An explicit access-only source: `--access-token-file`, `AIENT_ACCESS_TOKEN_FILE`, or `AIENT_ACCESS_TOKEN`.
 2. `--profile NAME`.
