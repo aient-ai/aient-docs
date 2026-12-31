@@ -238,6 +238,8 @@ By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox s
 
 To sign in directly in the sandbox, add `--sandbox-login` to the first handoff. For Codex, use CLI 0.12.18 or later. Open the link in your terminal and enter the code in your browser. Codex renews the login in the sandbox. When you return the session or delete the sandbox, the CLI tries to sign Codex out and tells you if it can’t.
 
+If you add both `--sandbox-login` and `--detach` for Claude, the session starts but can't work until you attach and type `/login`. From CLI 0.12.24, the command says so and shows how to attach.
+
 ```sh
 aient teleport fix-login --agent claude --sync
 ```
@@ -322,6 +324,18 @@ The CLI remembers your choice for the folder and asks again when the folder has 
 The list needs a person at a terminal. If an agent or a script runs `aient teleport`, or if you use `--detach`, the session gets what you chose for the folder before. Without an earlier choice, it gets only Aient's own tools, and the CLI names the servers that it leaves out.
 
 A session can have up to 32 MCP servers, 128 tools of each server and 1,000 tools in all. If you choose more, the CLI says so before it moves anything.
+
+### Let the agent try out its web page
+
+From CLI 0.12.24, a teleported Claude Code session can use a desktop with Chrome in its sandbox. The agent can open the web page or app that it built, click, type and take screenshots. There is nothing to set up. Tell it what to check, for example:
+
+```txt
+Open the page in the browser. Add a todo, reload the page and check that the todo is still there.
+```
+
+The agent uses two tools for this, `computer` and `screenshot`, of the MCP server `aient-computer`. A desktop lasts up to 10 minutes, less with a video on the screen. After that, the agent gets a new one with an empty browser, which can take a minute, and opens the page again.
+
+If the session has an Aient Thread, what the agent reads on the page and its screenshots become part of the conversation, which your organisation can read.
 
 ### Review a tool call in Gateway
 
