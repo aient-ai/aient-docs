@@ -281,6 +281,37 @@ From CLI 0.12.19, the conversation appears in the Thread as it happens. Very lar
 
 From CLI 0.12.19, a teleported session with an Aient Thread connects to Aient’s MCP server without a separate sign-in. It can read Problems, logs and traces, update Problems and start fixes. Your permissions apply even when a colleague directs the agent. The session can’t post in Threads or change settings.
 
+### Take your MCP servers along
+
+From CLI 0.12.22, the first teleport from a folder asks which tools the session gets. The list has Aient's own tools, the MCP servers that Claude or Codex uses in this folder on your computer, and those that your organisation connected in Aient. The agent in the sandbox finds each server under the name that it has on your computer.
+
+Aient keeps the logins of your servers and makes the calls. How a server signs in decides what happens when you tick it:
+
+- **Sign-in page:** you sign in once in your browser, also if Claude or Codex on your computer is signed in already.
+- **A secret in its settings,** such as an `Authorization` header: the server starts switched off. If you tick it, the CLI asks before Aient stores the secret:
+
+  ```txt
+  Use your MCP server "notion" in sandbox sessions too? Aient stores its secret and sends it only to mcp.notion.com. [y/N]
+  ```
+
+- **A program on your computer:** it stays there. So does a server without an `https` address, or one that needs more than one secret. The list names them.
+
+<Warning>
+  Files of your project that Git doesn't ignore go to the sandbox. If one of them has a secret in it, such as `.mcp.json`, the agent there can read it and use the server, whatever you answer. The CLI says so before it asks. To keep the secret out, write `${NAME}` in the file and put the value into your environment.
+</Warning>
+
+Only your own sessions use a server that you connected this way. A colleague who directs your session uses it with your login. Your organisation's owners and admins see that the connection exists and can switch it off or delete it, but they never see the login. To see your connections, use the ID of the environment:
+
+```sh
+aient environment mcp list --mine --environment ENVIRONMENT_ID
+```
+
+The CLI remembers your choice for the folder and asks again only when the folder has a new server. To choose again, or to switch off single tools of a server that is connected already, teleport with `--choose-tools`. If a server gets new tools later, your sessions don't get them until you choose again.
+
+The list needs a person at a terminal. If an agent or a script runs `aient teleport`, or if you use `--detach`, the session gets what you chose for the folder before. Without an earlier choice, it gets only Aient's own tools, and the CLI names the servers that it leaves out.
+
+A session can have up to 1,000 tools of MCP servers.
+
 ### Review a tool call in Gateway
 
 In Aient, select the environment you want to check. Open **Gateway → Live activity** to follow calls as they happen, or **Gateway → Audit explorer** to find an earlier call.
@@ -301,7 +332,7 @@ With a session that you moved with CLI 0.12.14, a running shell command can cont
 
 To get a stored conversation and Aient’s tools for a session you moved with an earlier CLI, [return the session](#return-a-saved-claude-code-or-codex-session) and move it again with CLI 0.12.19 or later. Upgrading the CLI alone leaves running sessions unchanged.
 
-After your first transfer with 0.12.14, use that version or later for all sessions on that computer. A session you move with `--model-proxy` needs 0.12.17 or later.
+After your first transfer with 0.12.14, use that version or later for all sessions on that computer. A session you move with `--model-proxy` needs 0.12.17 or later. To use [your MCP servers](#take-your-mcp-servers-along) in the sandbox, return the session and move it again with 0.12.22 or later.
 
 ## Return a saved Claude Code or Codex session
 
