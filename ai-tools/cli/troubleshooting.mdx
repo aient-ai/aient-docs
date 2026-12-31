@@ -99,6 +99,14 @@ The CLI reports this HTTP 409 error when a sandbox name already has an allocatio
 
 Retry with the original options, choose another `--name`, or [delete the existing sandbox](/ai-tools/cli/retained-sandboxes#aient-sandbox-delete) before recreating it if you no longer need its contents. Repeating the conflicting request unchanged will not resolve the error.
 
+## `workspace Git cache admission is disabled`
+
+`aient teleport` in CLI 0.12.20 and earlier could stop with this message. Update to 0.12.21 or later and run the command again. The CLI then uploads the project's Git history itself, which can take longer the first time.
+
+## A sandbox stopped answering or restarted
+
+From CLI 0.12.21, `aient sandbox status` says since when a sandbox has not answered, and what you can do. If the sandbox restarted while a command ran, `aient sandbox execution attach` for that command says so.
+
 ## `workspace busy`
 
 An admitted command or workspace read holds the shared workspace fence, while sync and file mutations require exclusive access.
