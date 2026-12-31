@@ -52,7 +52,7 @@ Collect files or directories after the command with `--download REMOTE=LOCAL`. S
 | `--workspace PATH` | Synchronise a local Git checkout or linked worktree. |
 | `--repository OWNER/NAME` | Explicit repository selector for disambiguation and provider access. |
 | `--include GLOB` | Add an untracked or ignored repository-relative file layer. Repeatable. |
-| `--exclude GLOB` | Remove matching paths from the explicit non-Git layer. Without `--include`, selection starts from every ignored and untracked path. Repeatable. |
+| `--exclude GLOB` | Remove matching paths from the explicit non-Git layer. Without `--include`, selection starts from all untracked files that Git does not ignore. Repeatable. |
 | `--remote-dir ABSOLUTE_PATH` | Select a replaceable remote child directory for V1/V2 activation. V3 is fixed at `/workspace/repo` and rejects a custom root; never use the mounted `/workspace` root. |
 | `--submodules initialized\|gitlinks\|selected\|reject` | [Choose which submodules to transfer](#selected-nested-repositories). The default for a local workspace is `initialized` from CLI 0.12.12. |
 | `--submodule PATH` | Select one repository-relative Gitlink with `--submodules=selected`. Repeatable; nested selections require every selected ancestor. |
@@ -143,7 +143,7 @@ Environment and GitHub credentials are injected only into an authorised sandbox 
 
 ## `aient sandbox sync`
 
-Synchronise exact local Git state into an existing sandbox:
+Bring your repository and an existing sandbox to the same state:
 
 ```sh
 aient sandbox sync laptop-offload .
@@ -168,36 +168,43 @@ aient sandbox sync laptop-offload . \
 
 The synchronised state includes the selected worktree's exact HEAD, index, tracked changes, and selected explicit extra files. Include and exclude globs use repository-relative `/` separators and support `*`, `**`, and `?`.
 
-Excludes filter only the explicit non-Git layer and cannot remove tracked Git state. With one or more `--include` patterns, they subtract from those selected paths. With no `--include`, exclude-only mode starts from the complete ignored and untracked inventory, then subtracts every matching path. This broad mode has no implicit cache or secret exclusions, so explicitly exclude `.env` files, credentials, private keys, dependency caches, and other unwanted local content. Raw `--upload` and `files put --exclude` have their own file-transfer filters.
+Excludes filter only the explicit non-Git layer and cannot remove tracked Git state. With one or more `--include` patterns, they subtract from those selected paths. With no `--include`, exclude-only mode starts from all untracked files that Git does not ignore, then subtracts every matching path. Explicitly exclude `.env` files, credentials, private keys and other unwanted local content that your `.gitignore` does not cover. Raw `--upload` and `files put --exclude` have their own file-transfer filters.
 
-Git activation atomically replaces the destination directory. `--remote-dir` must therefore name a replaceable child on the workspace filesystem, such as `/workspace/repo` or `/workspace/alternate-repo`, never the mounted `/workspace` root itself. Raw upload may target `/workspace` because it does not use Git-directory activation.
+A sync that replaces the project folder does it atomically. `--remote-dir` must therefore name a replaceable child on the workspace filesystem, such as `/workspace/repo` or `/workspace/alternate-repo`, never the mounted `/workspace` root itself. Raw upload may target `/workspace` because it does not use Git-directory activation.
 
-### Work that exists only in the sandbox
+### Changes on both sides
 
-From CLI 0.12.17, a sync doesn't discard work without asking. A sync replaces the project folder in the sandbox. If the sandbox has commits or changed files that your computer lacks, `sandbox sync` and `sandbox exec --workspace` change nothing, list them and exit with an error. Scripts and terminals behave the same. Then choose one:
+From CLI 0.12.20, `sandbox sync` and `sandbox exec --workspace` go both ways. The first sync copies your repository to the sandbox. After that, files that changed on one side travel to the other. The project folder in the sandbox stays in place, so programs that run in it go on, and files that Git ignores, such as `node_modules`, stay.
+
+- **New files from the sandbox** arrive on your computer, unless Git ignores them.
+- **New files on your computer** that Git doesn't track stay there. The sync names them and says how to send one.
+- **Your commits, branch and staged changes** go to the sandbox, also after a rebase or an amended commit.
+- **Commits made in the sandbox** arrive as the remote-tracking branch `aient/SANDBOX/BRANCH`. The sync prints the command that takes them over. It makes no commit and moves no branch on your computer.
+
+You can go on saving files on both sides while a sync runs.
+
+If a file changed on both sides, or the sandbox has other work that the sync can't bring over, the sync changes nothing, says what it found and exits with an error. Scripts and terminals behave the same. Then choose a side:
 
 | Flag | Result |
 | --- | --- |
-| `--overwrite-local` | Bring the sandbox's files to your computer. Where the two differ, the sandbox wins. Your branches, commits, staged changes, ignored files and new local files stay. The CLI keeps each file it replaces and prints the folder. Only on `sandbox sync`. |
-| `--overwrite-sandbox` | Replace the project folder in the sandbox with your local version. |
+| `--overwrite-local` | Bring the sandbox's files to your computer. Where the two differ, the sandbox wins. Your commits, staged changes, ignored files and new local files stay. Each file that it replaces has a copy in `~/.aient/replaced-files`. Only on `sandbox sync`. |
+| `--overwrite-sandbox` | Replace the project folder in the sandbox with your local version. The CLI first copies the files that somebody changed there to `/workspace/replaced-files` in the sandbox, and brings the sandbox's commits to your computer. Files that Git ignores are removed without a copy. |
 
-Commits made in the sandbox stay there. Push them from the sandbox to keep them.
+If the sandbox has the work of a teleported session, get it with [`aient teleport return`](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) instead.
 
-Files that Git ignores aren't checked. A sync removes them unless you use `--preserve-remote-dir` or `--preserve-node-modules`. The check also doesn't see a commit that no branch, tag or stash holds any more, or work that somebody saves while the sync replaces the folder.
+Some syncs still replace the whole project folder, with everything in it that Git ignores: the first sync, the first one after an upgrade from a CLI before 0.12.20, and a sync with `--overwrite-sandbox`, `--reset-remote-dir` or `--workspace-commit`. To keep an ignored folder then, use `--preserve-remote-dir` or `--preserve-node-modules`. If a script relied on a sync to remove ignored files, such as earlier build output, add `--overwrite-sandbox`.
 
-Each computer remembers what it sent last. The first sync after an older CLI or another computer synced the sandbox can stop once and list files that you changed yourself.
-
-If a terminal in the sandbox holds the project folder, the sync says that it waits, for up to 15 minutes. Close the terminal, or press Ctrl-C to stop waiting.
+If something in the sandbox uses the project folder so that the sync has to wait, the CLI names the program and prints the command that ends it. Aient never ends a program itself. Press **Ctrl+C** to stop waiting.
 
 ### Re-sync at the same commit
 
-From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. From 0.12.17, a sync stops if the remote workspace has work of its own. Older versions replace it without asking.
+From Aient CLI 0.11.31, a sync does nothing when the local capture and remote workspace are unchanged. If only the sandbox changed, the sync [brings its files to your computer](#changes-on-both-sides). Versions before 0.12.17 replace the sandbox's work without asking.
 
 From 0.12.19, a sync after a commit in the sandbox no longer uploads your whole Git history again. If an upload stands still for 30 seconds, the CLI says so; it ends the upload when nothing moves for 5 minutes.
 
 ### Keep installed pnpm dependencies
 
-Use `--preserve-node-modules` to keep existing pnpm dependency directories across a sync:
+From CLI 0.12.20, an ordinary repeated sync leaves `node_modules` in place. Use `--preserve-node-modules` to keep existing pnpm dependency directories also when a sync [replaces the project folder](#changes-on-both-sides):
 
 ```sh
 aient sandbox sync laptop-offload . \
