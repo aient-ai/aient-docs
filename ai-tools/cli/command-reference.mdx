@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-This page covers Aient CLI 0.12.22. Run `aient version` to check your CLI version and `aient COMMAND --help` to see the flags it supports.
+This page covers Aient CLI 0.12.23. Run `aient version` to check your CLI version and `aient COMMAND --help` to see the flags it supports.
 
 ## Authentication
 
@@ -36,7 +36,7 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | `aient sandbox run -- COMMAND...` | Create, run, and clean up a disposable sandbox. |
 | `aient sandbox exec SANDBOX -- COMMAND...` | Run a supervised command in a retained sandbox. |
 | `aient sandbox shell SANDBOX` | Open a new interactive shell. |
-| `aient sandbox port SANDBOX PORT [--public]` | [Show people a web server](/ai-tools/cli/retained-sandboxes#aient-sandbox-port) that runs in the sandbox. Only members of your organisation can open the address, unless you add `--public`. |
+| `aient sandbox port SANDBOX PORT [--access-code\|--public]` | [Show people a web server](/ai-tools/cli/retained-sandboxes#aient-sandbox-port) that runs in the sandbox. Only members of your organisation can open the address, unless you add `--public`. |
 | `aient sandbox docker bootstrap SANDBOX` | Start a tmpfs-backed Docker daemon through a detached supervised execution. |
 | `aient teleport NAME --agent claude\|codex [--sync] [--sandbox-login] [--model-proxy] [--choose-tools]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. With `--choose-tools`, choose again [which tools and MCP servers](/ai-tools/cli/retained-sandboxes#take-your-mcp-servers-along) the session gets. |
 | `aient sandbox session watch SANDBOX --agent claude\|codex --status` | Check whether the CLI is tracking sign-in changes in the background. |

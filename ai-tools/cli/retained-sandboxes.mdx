@@ -95,6 +95,8 @@ aient sandbox status laptop-offload --environment development
 
 Repeat the original `--environment` selector for an environment-bound customer sandbox.
 
+Sometimes Aient moves a sandbox to another server. Your files and running programs are kept, and the move can take several minutes. From CLI 0.12.23, `status` says that the sandbox is moving, and since when. `aient sandbox exec` says it too and waits until the move is over.
+
 ## `aient sandbox wait`
 
 Wait until a sandbox becomes ready:
@@ -194,8 +196,17 @@ For someone outside your organisation, or for a program that can't sign in, such
 aient sandbox port laptop-offload 3000 --public
 ```
 
+To ask visitors for a code instead, use `--access-code` (CLI 0.12.23 or later). They need the address and the code, but no Aient login:
+
+```sh
+aient sandbox port laptop-offload 3000 --access-code --ttl-seconds 900
+```
+
+The CLI saves the code in a private file on your computer and prints where. Send the code separately from the address, and delete the file afterwards. Everybody who has both can open the page until the address ends. If you run the command again, the old address and code stop working.
+
 | Flag | Meaning |
 | --- | --- |
+| `--access-code` | Ask visitors for a code that the CLI saves in a private file. Can't be combined with `--public`. |
 | `--public` | Let everybody who has the address open it, without a sign-in. |
 | `--ttl-seconds N` | Close the address after this many seconds. Default: when the sandbox ends. |
 | `--revoke` | Close the current address: `aient sandbox port laptop-offload --revoke`. To close a certain one, put its preview ID from the output after the sandbox name. |
@@ -306,11 +317,11 @@ Only your own sessions use a server that you connected this way. A colleague who
 aient environment mcp list --mine --environment ENVIRONMENT_ID
 ```
 
-The CLI remembers your choice for the folder and asks again only when the folder has a new server. To choose again, or to switch off single tools of a server that is connected already, teleport with `--choose-tools`. If a server gets new tools later, your sessions don't get them until you choose again.
+The CLI remembers your choice for the folder and asks again when the folder has a new server. From CLI 0.12.23, it also asks when your organisation has connected a new one. To choose again, or to switch off single tools of a server that is connected already, teleport with `--choose-tools`. If a server gets new tools later, your sessions don't get them until you choose again.
 
 The list needs a person at a terminal. If an agent or a script runs `aient teleport`, or if you use `--detach`, the session gets what you chose for the folder before. Without an earlier choice, it gets only Aient's own tools, and the CLI names the servers that it leaves out.
 
-A session can have up to 1,000 tools of MCP servers.
+A session can have up to 32 MCP servers, 128 tools of each server and 1,000 tools in all. If you choose more, the CLI says so before it moves anything.
 
 ### Review a tool call in Gateway
 
