@@ -73,7 +73,18 @@ If you request a voiceover, Aient sends the narration text to ElevenLabs. Narrat
 
 ## 11. What does GitHub add?
 
-GitHub lets Aient connect failures to repositories, commits, source files, issues, and pull requests. That context is what turns "there was a spike" into "this release introduced this failure and here is a candidate fix."
+Aient connects errors to the commits and source files that changed. It also checks your repository’s lockfiles for known vulnerabilities. You can see the first result before you set up monitoring.
+
+### Read the result after installing from GitHub
+
+If you started the installation on GitHub, sign in to Aient and confirm the organisation. Choose a repository if prompted. Check the repository name and, when available, the commit and list of lockfiles.
+
+- **Checking the lockfiles** means the result is still pending. Stay on the page or select **Refresh result** later.
+- **Incomplete lockfile coverage** or **Unsupported lockfile format** means Aient couldn’t confirm a complete check. Check that the default branch contains a supported lockfile, such as `pnpm-lock.yaml` or `package-lock.json`.
+- **No findings in the checked lockfiles** applies only to the files and commit shown. Select **Explore inventory** to [trace a dependency](/reference/software-inventory#search-in-the-app).
+- The **finding count** includes all severities. Aient groups findings that meet your organisation’s priorities into Problems by lockfile. If a **Review** link appears, follow it to open the Problem and [check whether a fix PR is included](/remediation/priorities#request-an-included-security-fix-pr). Finish workspace setup if prompted.
+
+If the result is unavailable, check that you’ve selected the right workspace and that the GitHub App still has access to the repository.
 
 ## 12. Where do source maps fit?
 
