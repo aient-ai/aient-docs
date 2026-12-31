@@ -288,7 +288,9 @@ If Claude can't use its permission mode in the sandbox, for example because auto
 
 If `aient teleport` prints a Thread link, open it in Aient. You can follow the conversation and send a message while the agent works. Teammates and subagents have their own Threads. To redirect a subagent, write to the agent that started it.
 
-From CLI 0.12.19, the conversation appears in the Thread as it happens. Very large tool output is stored only in part. Of what was said before you moved the session, only the newest part is there. Aient types your message into Claude Code's terminal, as if you had typed it there. It waits while somebody types in that terminal or while Claude asks a question.
+From CLI 0.12.19, the conversation appears in the Thread as it happens. The Thread also has the conversation from before you moved the session, and the whole output of tools. Older messages can take a few minutes to arrive. Select **Show earlier** to read them. Aient types your message into Claude Code's terminal, as if you had typed it there. It waits while somebody types in that terminal or while Claude asks a question.
+
+If you teleported a session before 30 December 2026, 22:45 UTC, or with CLI 0.12.19, its oldest messages and part of very large tool output can be missing in the Thread. The Thread then says “Older messages are on the computer that this session was teleported from.” The session’s own files still have the whole conversation, and `aient teleport return` brings them back to that computer.
 
 ### Use Aient's tools in the session
 
