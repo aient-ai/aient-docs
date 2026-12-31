@@ -41,7 +41,7 @@ Use your own MCP connection for the whole organisation. A connection limited to 
 
 If `state` is `queued` or `pending`, check `messages` in `get_teleported_agent` for confirmation. If `commandMayStillRun` is true, [check the command in the remote terminal](/ai-tools/cli/retained-sandboxes#stop-a-command-in-a-teleported-session).
 
-The session stays open for your next message. Subagents and commands that Claude Code started in the background continue running.
+The session stays open for your next message. Subagents keep running, as do commands that Claude Code started in the background.
 
 ## Recover an uncertain result
 
