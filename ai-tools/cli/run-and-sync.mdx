@@ -183,7 +183,7 @@ From CLI 0.12.20, `sandbox sync` and `sandbox exec --workspace` go both ways. Th
 
 You can go on saving files on both sides while a sync runs.
 
-If a file changed on both sides, or the sandbox has other work that the sync can't bring over, the sync changes nothing, says what it found and exits with an error. Scripts and terminals behave the same. Then choose a side:
+If a file changed on both sides, or the sandbox has other work that the sync can't bring over, the sync changes nothing, says what it found and exits with an error. Scripts and terminals behave the same. From CLI 0.12.22, the sync stops before it uploads anything. Then choose a side:
 
 | Flag | Result |
 | --- | --- |
