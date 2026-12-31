@@ -166,7 +166,7 @@ Environment/repository-bound retained calls must repeat both selectors; reposito
 
 `sandbox run` and `sandbox exec --workspace` also accept `--workspace-commit` with a full Git commit ID. The selected committed tree and its selected submodule Gitlinks sync without staged, unstaged, or untracked source edits. Exact-commit mode requires the default remote directory and cannot combine with extra-file selections, resets, or automatic node_modules preservation. If private HTTPS submodule acquisition needs a global credential helper or URL rewrite, initialize the submodule with your normal Git setup or configure an SSH submodule URL override.
 
-To select ignored and untracked non-Git paths broadly, omit regular AppleDouble sidecars, and subtract explicit exclusions:
+To sync all untracked files that Git does not ignore, except some, supply exclusions without includes:
 
 ```sh
 aient sandbox run --environment development \
@@ -176,7 +176,7 @@ aient sandbox run --environment development \
   -- go test ./...
 ```
 
-Exclude-only selection never replaces Git-tracked content or includes `.git` metadata. Regular macOS AppleDouble `._*` files are omitted from broad non-Git selection before archive, manifest, byte-count, or digest construction; the local source remains unchanged. There are no implicit cache or secret exclusions, so review the selected scope and explicitly exclude `.env` files, credentials, tokens, private keys, and other secret-bearing non-Git paths.
+Exclude-only selection never replaces Git-tracked content or includes `.git` metadata. Regular macOS AppleDouble `._*` files are omitted from broad non-Git selection before archive, manifest, byte-count, or digest construction; the local source remains unchanged. Review the selected scope and explicitly exclude `.env` files, credentials, tokens, private keys and other secret-bearing files that Git does not ignore.
 
 To replace an exact generated remote directory without changing its local contents:
 
@@ -363,7 +363,7 @@ See the [command reference](/ai-tools/cli/command-reference) for examples and ru
 - Supervisor-retained output is cursor-replayable. Cursor acceptance is frame-atomic, so reconnect may repeat the last complete frame but cannot create a gap; retention remains bounded rather than permanent command history.
 - `sandbox shell` always opens a new shell. Shell reattachment and shell history are unavailable.
 - Selected-file `sandbox sync --live|--live-stream` is experimental. Native V3 `--live-stream` requires normal customer shell permission and holds a shared workspace fence. After `termination UNVERIFIED`, the helper/fence may remain active and block full sync or exclusive files API writes; starting another watcher does not recover it. Neither mode provides conflict protection, deletion/rename propagation, multi-file consistency or reconnect recovery. File ACKs do not establish application readiness, browser HMR or universal subsecond latency.
-- `aient sandbox port SANDBOX PORT` publishes a public HTTPS capability URL on a configured native deployment; `aient sandbox port SANDBOX --revoke` removes the binding. Anyone with the URL can access the application. The binding follows the remaining lease and exact incarnation, without another retention owner. Server-side preview routing, certificates, DNS, and exposure policy must be configured; installing the CLI does not establish availability. Agent-owned previews, raw TCP forwarding, and local-resource forwarding are not promised.
-- Customer create and run accept `--cpu` and `--memory` requests within the selected size's server-owned limits. Custom requests select the native agent-sandbox provider and bypass preset warm claims; GPU requests remain unsupported. Resource limits and templates remain operator controls.
+- `aient sandbox port SANDBOX PORT` prints an HTTPS address for a web server in the sandbox. From CLI 0.12.21, only members of your organisation can open it, after they sign in to Aient; `--public` makes an address for everybody who has it. The address ends with the sandbox. Not every sandbox can publish one. See [sandbox addresses](/ai-tools/cli/retained-sandboxes#aient-sandbox-port).
+- Customer create and run accept `--cpu` and `--memory` requests up to the limits of `--size`; the size decides what a sandbox can get. A sandbox with a custom request can take longer to start; GPU requests remain unsupported. Resource limits and templates remain operator controls.
 
 See [Current limits and troubleshooting](/ai-tools/cli/troubleshooting) for recovery guidance and common errors.

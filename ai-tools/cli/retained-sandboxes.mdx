@@ -170,7 +170,40 @@ Open a new interactive PTY shell in a sandbox without an environment binding:
 aient sandbox shell laptop-offload
 ```
 
+From CLI 0.12.20, Git and `gh` in the shell can use the sandbox's private repository. The access lasts up to an hour; open a new shell to renew it.
+
 Every invocation opens a new shell. Shell reattachment, history replay, and capability-bearing environment or repository flags are not available, so `shell` cannot address an environment-bound customer sandbox. Use `sandbox exec --environment ...` for authorised non-interactive operations.
+
+## `aient sandbox port`
+
+Show people a web server that runs in a sandbox:
+
+```sh
+aient sandbox port laptop-offload 3000
+```
+
+The command prints an `https://` address that leads to port 3000 in the sandbox. If the page doesn't open, let your server listen on `0.0.0.0` instead of `localhost`.
+
+<Warning>
+  **Changed in CLI 0.12.21:** only members of your organisation can open the address, after they sign in to Aient. Before, everybody who had it could open it. Addresses that you made with an earlier version stay public until they end or you close them.
+</Warning>
+
+For someone outside your organisation, or for a program that can't sign in, such as `curl` or a webhook, add `--public`. Everybody who has that address can open it without a sign-in.
+
+```sh
+aient sandbox port laptop-offload 3000 --public
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--public` | Let everybody who has the address open it, without a sign-in. |
+| `--ttl-seconds N` | Close the address after this many seconds. Default: when the sandbox ends. |
+| `--revoke` | Close the current address: `aient sandbox port laptop-offload --revoke`. To close a certain one, put its preview ID from the output after the sandbox name. |
+| `--json` | Emit structured output. |
+
+Not every sandbox can publish an address. If a sandbox can't publish for members only yet, the command says so and publishes nothing. It never makes a public address by itself.
+
+If the sandbox crashes and starts again, the address ends. Run the command again to get a new one.
 
 ## Move a named session to a sandbox
 
@@ -226,6 +259,18 @@ With a proxy in your Tailscale network, use CLI 0.12.19 or later. In earlier ver
 
 The guide [Teleport with your own model proxy](https://github.com/aient-ai/aient-cli/blob/main/docs/model-proxy.md) has the settings, the Tailscale rule and the checks.
 
+### Take your auto mode rules along
+
+From CLI 0.12.20, your own auto mode rules for Claude Code apply in the sandbox too: the `autoMode` part of `~/.claude/settings.json`. Other settings, such as permission rules and hooks, stay on your computer.
+
+The rules can name private systems, and Claude can quote them in the conversation, which your organisation can read in Aient. Keep secrets out of them. To leave the rules on your computer, add `--auto-mode-rules=false`, or put this line into `~/.aient/config.yaml`:
+
+```yaml
+auto-mode-rules: false
+```
+
+If Claude can't use its permission mode in the sandbox, for example because auto mode isn't allowed there, a line in the Claude window says so.
+
 ### Follow the session in Aient
 
 If `aient teleport` prints a Thread link, open it in Aient. You can follow the conversation and send a message while the agent works. Teammates and subagents have their own Threads. To redirect a subagent, write to the agent that started it.
@@ -267,7 +312,24 @@ aient sandbox session stop fix-login --agent claude
 aient teleport return fix-login --agent claude --resume
 ```
 
-`stop` checks that the remote session has finished writing. `return` downloads the saved work into a new checkout beside the original and resumes the saved conversation there. Omit `--resume` to download the work and print the command for resuming later. Before CLI 0.12.17, the command was `aient sandbox session return SANDBOX`.
+`stop` checks that the remote session has finished writing. If the conversation is still open on your computer, close it there too. Before CLI 0.12.17, the command was `aient sandbox session return SANDBOX`.
+
+From CLI 0.12.20, `return` puts the work into the project that the session left, and the conversation continues there under its old ID. Earlier versions make a new checkout beside it. Omit `--resume` to bring the work back and print the command for resuming later.
+
+- **Commits:** your branch moves forward to the sandbox's commits if it has none of its own since you moved the session.
+- **Uncommitted work** arrives uncommitted, with the same files staged. `return` never makes a commit.
+- **Your own changes stay.** Files that both sides changed in different places are merged, and your earlier version is kept in `~/.aient/replaced-files`.
+
+If you worked in the project meanwhile and both sides changed the same lines, `return` starts a Git merge and names the files with conflicts. Resolve them yourself or let the agent do it. It starts a merge only if you have no uncommitted changes. Otherwise it changes nothing in your files and says what to do first. The sandbox's commits are then in your project as `aient/NAME/BRANCH`.
+
+| Flag | Result |
+| --- | --- |
+| `--output FOLDER` | Leave the project alone and put the work into this new folder. |
+| `--overwrite-local` | Take the sandbox's version of files that both sides changed. Yours are kept in `~/.aient/replaced-files`. |
+
+A session with teammates always returns to a new folder. `return` prints the path of the checkout in it.
+
+If a return is interrupted, run the same command again. It goes on where it stopped.
 
 From CLI 0.12.14, `return` checks free disk space before downloading. If space is short, the session stays in the sandbox. The CLI shows how much space it needs and how much you have. Free up space and retry.
 
@@ -317,3 +379,5 @@ aient sandbox delete laptop-offload --allocation-id ALLOCATION_UUID
 ```
 
 This targets the original allocation and leaves a replacement with the same name intact.
+
+From CLI 0.12.21, you can create a sandbox with the same name right after you delete one. While the old one is still being deleted, `sandbox create` says so and tries again for up to a minute.
