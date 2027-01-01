@@ -143,3 +143,27 @@ If you’re a member, admin or owner, tell Aient “Do not merge PR #42” in th
 To withdraw your own objection, send a new message such as “I withdraw my objection to merging PR #42” in the Aient app, Slack, GitHub or the CLI. Deleting the original message leaves a saved stop in place. Your withdrawal doesn’t grant approval or remove anyone else’s objection. An earlier approval can still apply.
 
 If the stop remains or you can’t direct Aient in that Thread, ask the Thread owner to review it. An organisation owner or admin with permission to merge that PR can use Aient’s merge button even while a stop is in place. GitHub’s rules, required checks and requests for changes still apply.
+
+## 24. How do I review and edit files in a Thread?
+
+Open **Changes** in the Thread sidebar and choose a file. You can also follow a file link in a message. **Changes** shows the diff Aient recorded at that point in the conversation. Select **Workspace** to see the current file if that tab is available.
+
+To read test results alongside the conversation, turn on **Show outputs inline** under **View** in the sidebar. Turn on **Show each tool call** if you also want to inspect the individual steps.
+
+### Edit the current file
+
+You need permission to run commands in the Thread’s sandbox and access to the repository. The Thread must be active, with a sandbox and a single repository. If the Thread has several repositories, a file path alone can’t tell Aient which one to open.
+
+1. In **Workspace**, select **Edit** if it’s available.
+2. Make your changes and select **Save**. The text file must be 64 KiB or smaller.
+3. Look for **Saved**. This updates the file in the sandbox. You can now ask Aient to rerun the relevant test.
+
+If the workspace changed while you were editing, **copy your edits before selecting Reload**. Compare your copy with the latest file and reapply the changes you still need.
+
+## 25. What if Aient couldn’t save my changes after I cancelled a task?
+
+If the Thread says the sandbox is suspended, **reply in the same Thread before the UTC deadline shown**. Anyone who can [direct Aient in that Thread](#22-who-can-direct-aient-in-a-shared-thread) can start another save attempt by replying.
+
+Look in the Thread for the branch name or confirmation that Aient already saved the changes. If the save fails again, the original deadline still applies. Contact [support@aient.ai](mailto:support@aient.ai) before it expires.
+
+If the notice says the sandbox will be deleted, follow the instructions in that message straight away. Deleting the sandbox leaves pushed branches and pull requests intact.
