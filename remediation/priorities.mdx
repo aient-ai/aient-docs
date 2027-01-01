@@ -87,7 +87,7 @@ Viewers can read the settings. Changes are recorded in the audit log.
 
 A security Problem can also start a fix below the threshold. This applies when a finding that qualifies to open the Problem has a fixed version and affects either a runtime dependency recorded in a lockfile or a container image. Set the security threshold to `off` to stop those automatic starts too.
 
-Problems below their kind's threshold remain visible. Use **Request fix** on a Problem to request remediation
+Problems below their kind's threshold remain visible. Use **Request Fix PR** on a Problem to request remediation
 explicitly. Changing a threshold controls automatic starts; it does not cancel work already running or change
 permission to merge a pull request. Existing authorisation and admission checks still apply.
 
@@ -121,3 +121,17 @@ To turn off automatic security fixes, review these arguments before approving a 
 
 Using the family key without a kind changes every threshold in one call. Reads require `aient.mcp.read`.
 Writes require human OAuth with `aient.mcp.write` and the same role permissions as Settings.
+
+## Request an included security fix PR
+
+Each eligible free organisation gets two security fix PRs per month across all its repositories. The allowance resets at midnight UTC on the first day of each month. Aient reserves a slot while it works. Only an opened PR counts towards the limit.
+
+1. Open the security Problem. Look for **included PRs available** before you request a fix. If you don’t see a balance, don’t assume the fix is included.
+2. Select **Request Fix PR**. Check the Problem title and balance in the confirmation window.
+3. Select **Request included PR** to ask Aient to try the update, run checks and open a PR for review. Your repository’s merge rules still apply.
+
+If Aient can’t confirm the balance, select **Refresh allowance**. If no PRs remain, apply the update yourself or try again when a slot becomes available. An included request can’t spend starter credit or charge your payment method.
+
+### Request through MCP
+
+Call `get_problem` and check `security_fix_allowance`. When you call `submit_problem_remediation_action`, set `includedOnly: true` inside `command` for an included fix (`request_fix`) or retry (`retry_remediation`). For `request_fix`, copy `remediationLaunchPrecondition` from `get_problem` into the same command. If the allowance runs out between calls, Aient declines the request.
