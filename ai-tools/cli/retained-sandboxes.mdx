@@ -238,7 +238,7 @@ By default, the CLI transfers your Claude Code or Codex sign-in to the sandbox s
 
 To sign in directly in the sandbox, add `--sandbox-login` to the first handoff. For Codex, use CLI 0.12.18 or later. Open the link in your terminal and enter the code in your browser. Codex renews the login in the sandbox. When you return the session or delete the sandbox, the CLI tries to sign Codex out and tells you if it can’t.
 
-If you add both `--sandbox-login` and `--detach` for Claude, the session starts but can't work until you attach and type `/login`. From CLI 0.12.24, the command says so and shows how to attach.
+If you start Claude Code with both `--sandbox-login` and `--detach`, Claude needs you to sign in before it can work. From CLI 0.12.24, Aient prints the command to attach to the session. Run it, then type `/login` at the Claude prompt.
 
 ```sh
 aient teleport fix-login --agent claude --sync
@@ -288,9 +288,11 @@ If Claude can't use its permission mode in the sandbox, for example because auto
 
 If `aient teleport` prints a Thread link, open it in Aient. You can follow the conversation and send a message while the agent works. Teammates and subagents have their own Threads. To redirect a subagent, write to the agent that started it.
 
-From CLI 0.12.19, the conversation appears in the Thread as it happens. The Thread also has the conversation from before you moved the session, and the whole output of tools. Older messages can take a few minutes to arrive. Select **Show earlier** to read them. Aient types your message into Claude Code's terminal, as if you had typed it there. It waits while somebody types in that terminal or while Claude asks a question.
+From CLI 0.12.19, you can follow the conversation live. Aient types your message into Claude Code’s terminal. It waits while someone is typing or Claude is asking a question.
 
-If you teleported a session before 30 December 2026, 22:45 UTC, or if you still use CLI 0.12.19, the session’s oldest messages and part of very large tool output can be missing in the Thread. The Thread then says “Older messages are on the computer that this session was teleported from.” The session’s own files still have the whole conversation, and `aient teleport return` brings them back to that computer. Upgrade the CLI to send everything when you teleport a new session.
+From CLI 0.12.20, Aient also saves earlier messages and large tool outputs in the Thread. Earlier messages can take a few minutes to appear. Select **Show earlier** to read them.
+
+If you moved the session with CLI 0.12.19 or before 22:45 UTC on 30 December 2026, the Thread may lack the oldest messages or parts of long tool outputs. If the Thread says “Older messages are on the computer that this session was teleported from”, [return the session](#return-a-saved-claude-code-or-codex-session) to read the full history in your local session files.
 
 ### Use Aient's tools in the session
 
@@ -327,17 +329,19 @@ The list needs a person at a terminal. If an agent or a script runs `aient telep
 
 A session can have up to 32 MCP servers, 128 tools of each server and 1,000 tools in all. If you choose more, the CLI says so before it moves anything.
 
-### Let the agent try out its web page
+### Test a web app in Chrome
 
-From CLI 0.12.24, a teleported Claude Code session can use a desktop with Chrome in its sandbox. The agent can open the web page or app that it built, click, type and take screenshots. There is nothing to set up. Tell it what to check, for example:
+Move a Claude Code session to a sandbox with Aient CLI 0.12.24 or later. If you moved it with an earlier version, [return the session](#return-a-saved-claude-code-or-codex-session) and move it again after upgrading.
+
+Claude can open your app in Chrome, click, type and take screenshots. If the session has an Aient Thread, everyone in your organisation can read the conversation. Aient saves screenshots in the Thread even when the page shows only a line for each screenshot. Use test data for anything you want to keep private.
+
+Try this prompt for a task list app.
 
 ```txt
-Open the page in the browser. Add a todo, reload the page and check that the todo is still there.
+Open the app in Chrome. Add an item to the list, reload the page and check that the item is still there.
 ```
 
-The agent uses two tools for this, `computer` and `screenshot`, of the MCP server `aient-computer`. A desktop lasts up to 10 minutes, less with a video on the screen. After that, the agent gets a new one with an empty browser, which can take a minute, and opens the page again.
-
-If the session has an Aient Thread, what the agent reads on the page and its screenshots become part of the conversation, which your organisation can read. The Thread shows a line for each screenshot, not the picture itself.
+Claude uses the `computer` and `screenshot` tools on the `aient-computer` MCP server. The desktop lasts up to 10 minutes. When it expires, Claude gets a fresh browser and needs to reopen the app. You may need to sign in to the app again.
 
 ### Review a tool call in Gateway
 

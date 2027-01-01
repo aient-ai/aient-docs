@@ -261,6 +261,8 @@ Repeat `--live-path` to select up to 128 existing regular files, each at most 32
 
 The initial upload overwrites the selected remote files. Later saves replace each file atomically, including ordinary editor saves that replace the local file. Identical captured content is skipped. Each acknowledgement confirms that file's byte count and SHA-256; it does not confirm application readiness or browser hot reload.
 
+From CLI 0.12.23, if you save a file while Aient moves the sandbox to another server, `--live-stream` waits for the move to finish. Leave the watcher running and check for the file acknowledgement afterwards.
+
 The stream holds a shared workspace fence, so full workspace activation and exclusive file uploads remain blocked until it shuts down. Press Ctrl-C to request shutdown. If the CLI prints `termination UNVERIFIED`, the remote helper and fence may still be active. Starting another watcher does not recover that session and overwrites the selected files again. The reported session and process IDs are diagnostic information, not permission to terminate a process.
 
 To send selected files through the files API instead, replace `--live-stream` with `--live`. This mode requires an attested existing workspace and customer files permission. Both modes require explicit `--remote-dir` and `--live-path`; choose only one mode.

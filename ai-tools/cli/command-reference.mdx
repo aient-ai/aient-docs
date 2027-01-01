@@ -5,7 +5,7 @@ description: "A compact index of current Aient CLI commands and global flags."
 
 # CLI command reference
 
-This page covers Aient CLI 0.12.23. Run `aient version` to check your CLI version and `aient COMMAND --help` to see the flags it supports.
+This page covers Aient CLI 0.12.24. Run `aient version` to check your CLI version and `aient COMMAND --help` to see the flags it supports.
 
 ## Authentication
 
@@ -38,7 +38,7 @@ See [Authentication and project profiles](/ai-tools/cli/authentication).
 | `aient sandbox shell SANDBOX` | Open a new interactive shell. |
 | `aient sandbox port SANDBOX PORT [--access-code\|--public]` | [Show people a web server](/ai-tools/cli/retained-sandboxes#aient-sandbox-port) that runs in the sandbox. Only members of your organisation can open the address, unless you add `--public`. |
 | `aient sandbox docker bootstrap SANDBOX` | Start a tmpfs-backed Docker daemon through a detached supervised execution. |
-| `aient teleport NAME --agent claude\|codex [--sync] [--sandbox-login] [--model-proxy] [--choose-tools]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. With `--choose-tools`, choose again [which tools and MCP servers](/ai-tools/cli/retained-sandboxes#take-your-mcp-servers-along) the session gets. |
+| `aient teleport NAME --agent claude\|codex [--sync] [--sandbox-login] [--model-proxy] [--choose-tools]` | [Move a named session to a sandbox](/ai-tools/cli/retained-sandboxes#move-a-named-session-to-a-sandbox) or reconnect to it. Claude Code can [test a web app in Chrome](/ai-tools/cli/retained-sandboxes#test-a-web-app-in-chrome). With `--choose-tools`, choose again [which tools and MCP servers](/ai-tools/cli/retained-sandboxes#take-your-mcp-servers-along) the session gets. |
 | `aient sandbox session watch SANDBOX --agent claude\|codex --status` | Check whether the CLI is tracking sign-in changes in the background. |
 | `aient sandbox session stop SANDBOX --agent claude\|codex` | Stop the session before bringing saved work back. |
 | `aient teleport return NAME --agent claude\|codex [--resume] [--output FOLDER] [--overwrite-local] [--keep-sandbox]` | [Return a stopped session](/ai-tools/cli/retained-sandboxes#return-a-saved-claude-code-or-codex-session) to the project that it left, or to a new folder with `--output`. Use `--keep-sandbox` to keep the dedicated sandbox after return. |
