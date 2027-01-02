@@ -121,8 +121,12 @@ Available from Aient CLI 0.12.9.
 | Command | Purpose |
 | --- | --- |
 | `aient environment secrets set --environment ENV NAME --stdin` | Set or replace one encrypted environment secret. |
+| `aient environment secrets list --environment ENV [--json]` | List names and how sandboxes get each secret, never values. |
+| `aient environment secrets inject-at-gateway NAME --environment ENV --host HOST [--header HEADER]` | Give sandboxes a placeholder. The Aient Gateway sends the value to the named hosts only. |
+| `aient environment secrets inject-as-env-var NAME --environment ENV` | Give sandboxes the value as an environment variable. |
+| `aient environment secrets default gateway --environment ENV` | Choose how sandboxes get new secrets: `gateway` or `env-var`. |
 
-See [Environment secrets](/ai-tools/cli/environment-secrets). Only current organisation owners and administrators can set secrets.
+`inject-at-gateway`, `inject-as-env-var` and `default` are available from Aient CLI 0.12.27. See [Environment secrets](/ai-tools/cli/environment-secrets). Only current organisation owners and administrators can use these commands.
 
 ## Supervised executions
 

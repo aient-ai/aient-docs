@@ -305,7 +305,7 @@ printf '%s' "$STRIPE_SECRET_KEY" | aient environment secrets set \
   --environment development STRIPE_SECRET_KEY --stdin
 ```
 
-The command never returns the secret value. Server-managed environment secrets are separate from local files selected for workspace synchronization.
+The command never returns the secret value. You can also [keep a secret out of sandboxes](/ai-tools/cli/environment-secrets#keep-a-secret-out-of-sandboxes), so that they only hold a placeholder. Server-managed environment secrets are separate from local files selected for workspace synchronization.
 
 ## Runtime service mappings
 
