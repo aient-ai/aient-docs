@@ -89,6 +89,8 @@ A change to the configuration runs the check. New skip rules take effect after t
 
 In [Settings → Environments](https://aient.ai/settings/environments), open the environment confirmed for your PR E2E runs and select **Secrets**. Add dedicated test credentials there, then reference their environment variable names in your application or tests. GitHub Actions secrets are not imported automatically.
 
+Keep these credentials as environment variables. An E2E run can't sign in with a secret that is [injected at the Aient Gateway](/ai-tools/cli/environment-secrets#keep-a-secret-out-of-sandboxes).
+
 Keep secret values out of YAML, committed `.env` files, commands, reports, and logs.
 
 ## Read the results
